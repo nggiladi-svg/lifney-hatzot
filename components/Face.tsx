@@ -1,67 +1,55 @@
 "use client";
-import type { CSSProperties, ReactNode } from "react";
+import type { ReactNode } from "react";
+import { ICONS } from "@/lib/icons";
 
-/** דיוקנאות מאוירים. הראשונים ניטרליים בכוונה, כי הם ניתנים כברירת מחדל לפי סדר ההצטרפות. */
-export const FACES = 12;
-const K = "#2b2622";
-const L = ({ d, w = 2.4, c = K }: { d: string; w?: number; c?: string }) => <path d={d} fill="none" stroke={c} strokeWidth={w} strokeLinecap="round" strokeLinejoin="round" />;
-const F = ({ d, c = K }: { d: string; c?: string }) => <path d={d} fill={c} />;
+/** אייקונים מאוירים. הסדר חייב להתאים ל-lib/icons.ts */
+export const FACES = ICONS.length;
+const K = "#2b2622", W = "#fffaf0", G = "#6d8f63", GD = "#4c6b4a";
+const L = ({ d, w = 2, c = K, o = 1 }: { d: string; w?: number; c?: string; o?: number }) => <path d={d} fill="none" stroke={c} strokeWidth={w} strokeOpacity={o} strokeLinecap="round" strokeLinejoin="round" />;
+const F = ({ d, c = K, o = 1, t }: { d: string; c?: string; o?: number; t?: string }) => <path d={d} fill={c} fillOpacity={o} transform={t} />;
+const Leaf = ({ t, c = G }: { t: string; c?: string }) => <g transform={t}><path d="M0 0C6-9 18-10 27-2 19 7 7 8 0 0z" fill={c} /><L d="M3 0q10-2 20-1.5" w={1} c={W} o={0.6} /></g>;
+const ray = (n: number, f: (a: number, i: number) => ReactNode) => Array.from({ length: n }, (_, i) => f((360 / n) * i, i));
+const star = (x: number, y: number, r: number) => <path key={`${x}${y}`} d={`M${x} ${y - r}Q${x} ${y} ${x + r} ${y}Q${x} ${y} ${x} ${y + r}Q${x} ${y} ${x - r} ${y}Q${x} ${y} ${x} ${y - r}z`} fill={W} />;
 
-type Who = { skin: string; hair: string; top: string; back?: ReactNode; front?: ReactNode; over?: ReactNode; brows: string; mouth: string; lid?: number; dress?: ReactNode };
-const V = <F d="M41 79l9 13 9-13z" c="#fffaf2" />;
-const Roll = ({ c }: { c: string }) => <path d="M38 72q12 7 24 0v11q-12 7-24 0z" fill={c} stroke={K} strokeOpacity=".18" strokeWidth="1.2" />;
-const Specs = ({ r = 8.2 }: { r?: number }) => <><circle cx="41" cy="49" r={r} fill="#fff" fillOpacity=".25" stroke={K} strokeWidth="2.2" /><circle cx="59" cy="49" r={r} fill="#fff" fillOpacity=".25" stroke={K} strokeWidth="2.2" /><L d="M49 48q1-1 2 0M32.8 48l-3-1M67.2 48l3-1" w={2.2} /></>;
-const curls = (pts: number[][], c: string) => <g fill={c}>{pts.map(([x, y, r], i) => <circle key={i} cx={x} cy={y} r={r} />)}</g>;
-
-const WHO: Who[] = [
-  // תלתלים קצרים
-  { skin: "#e9b995", hair: "#5a3a2b", top: "#fffaf2", brows: "M36 40q5-3 9-1M55 39q5-2 9 1", mouth: "M44 65q6 4 13-1", front: curls([[33, 33, 8], [42, 26, 9], [53, 24, 9], [63, 29, 8], [68, 37, 5], [31, 41, 4.5]], "#5a3a2b"), dress: <Roll c="#fffaf2" /> },
-  // כובע גרב
-  { skin: "#f3cfae", hair: "#8a5a3c", top: "#5b7a8c", brows: "M36 41q5-1 9 0M55 38q5-3 9 0", mouth: "M45 65q7 1 11-3", front: <><F d="M29 47q-1-9 3-10h36q4 1 3 10l-4-8H33z" c="#8a5a3c" /><F d="M28 37q0-22 22-22t22 22z" c="#d9795d" /><path d="M27 32h46v8H27z" fill="#c4664b" /></> },
-  // שיער לצד ומשקפיים
-  { skin: "#f0c5a2", hair: "#2f2a2a", top: "#8d9f7c", brows: "M36 37q5-2 9 0M55 37q5-2 9 0", mouth: "M45 65q5 3 11 0", front: <F d="M28 47q-4-26 18-28 23-3 26 17l0 10q-4-3-5-10-17 1-28-8-3 10-7 11z" c="#2f2a2a" />, over: <Specs />, dress: V },
-  // ברט
-  { skin: "#d9a27c", hair: "#3a2a24", top: "#34302f", brows: "M36 41q4-4 9-2M55 40q5-1 9 1", mouth: "M46 66q5 1 9-2", lid: 1, front: <><F d="M28 50q-2-12 4-15h36q6 3 4 15l-5-12H33z" c="#3a2a24" /><path d="M24 35q2-19 28-19 27 0 25 13-1 7-14 6-16-3-39 0z" fill="#a8434a" /><L d="M52 16l2-5" w={3} c="#a8434a" /></>, dress: <Roll c="#e9ddcb" /> },
-  // אפור וגלי
-  { skin: "#f4d3b8", hair: "#b9b4b0", top: "#4a5d7a", brows: "M36 40q5-2 9 0M55 40q5-2 9 0", mouth: "M43 64q7 6 14 0", front: <F d="M28 48q-6-10 1-17 2-11 14-10 7-6 15-1 11-1 13 10 6 8 1 18-4-3-5-11-6-1-10-6-7 6-15 5-7 2-9 6-1 4-5 6z" c="#b9b4b0" />, over: <><L d="M31 52l3 2M69 52l-3 2" w={1.3} /></>, dress: V },
-  // אפרו
-  { skin: "#8d5a3c", hair: "#241c1a", top: "#e3b34f", brows: "M36 40q5-3 9-1M55 39q5-2 9 1", mouth: "M44 64q7 5 13 0", back: <circle cx="50" cy="38" r="29" fill="#241c1a" />, front: <F d="M30 44q2-14 20-14t20 14q3-20-20-20T30 44z" c="#241c1a" /> },
-  // כובע רחב ומשקפי שמש
-  { skin: "#e6b48f", hair: "#4b3327", top: "#fffaf2", brows: "", mouth: "M46 66q6 0 10-3", front: <><F d="M29 49q-2-9 3-13h36q5 4 3 13l-4-9H33z" c="#4b3327" /><path d="M15 36q35 9 70 0-2-5-15-6-2-16-20-16T30 30q-13 1-15 6z" fill="#e8d3a9" /><path d="M30.5 27q19 5 39 0l.5 5q-20 5-40 0z" fill={K} /></>, over: <><path d="M32 45h16v5a8 7 0 0 1-16 0zM52 45h16v5a8 7 0 0 1-16 0z" fill={K} /><L d="M30 45.500h40" w={2} /></> },
-  // קצר ובהיר
-  { skin: "#f6d8c0", hair: "#d8ae63", top: "#7d6a94", brows: "M36 39q5-2 9 1M55 37q5-3 9 0", mouth: "M45 64q6 4 12-1", lid: 1, front: <F d="M28 46q-3-24 17-26 6-5 14-1 15 4 12 27-4-2-4-9-5-2-7-6-13 6-27 5 1 7-5 10z" c="#d8ae63" /> },
-  // קארה
-  { skin: "#f1c9aa", hair: "#7a3b2a", top: "#34302f", brows: "M36 40q5-3 9-1M55 39q5-2 9 1", mouth: "M44 64q6 5 12 0", back: <F d="M25 42q0-24 25-24t25 24v24q-9 5-14 1H39q-5 4-14-1z" c="#7a3b2a" />, front: <F d="M30 48q-1-24 20-24t20 24q-3-3-3-9-17 2-34 0 0 6-3 9z" c="#7a3b2a" />, over: <g fill="#e3b34f"><circle cx="30.5" cy="60" r="2.2" /><circle cx="69.5" cy="60" r="2.2" /></g> },
-  // אסוף אפור
-  { skin: "#eec3a3", hair: "#8f8a88", top: "#b5656b", brows: "M36 39q5-3 9 0M55 39q5-3 9 0", mouth: "M44 64q7 4 12 0", back: <circle cx="50" cy="16" r="9" fill="#8f8a88" />, front: <F d="M29 48q-3-27 21-27t21 27q-4-3-5-10-9-2-16-10-7 8-16 10-1 7-5 10z" c="#8f8a88" />, over: <Specs r={7.6} />, dress: <g fill="#fffaf2">{[[39, 78], [44, 81.5], [50, 83], [56, 81.5], [61, 78]].map(([x, y]) => <circle key={x} cx={x} cy={y} r="2.3" />)}</g> },
-  // זקן
-  { skin: "#dfa983", hair: "#46302a", top: "#6f8f86", brows: "M35 40q5-3 10-1M55 39q5-2 10 1", mouth: "", front: <><F d="M29 46q-3-26 21-26t21 26q-4-3-4-9-17-4-34 0 0 6-4 9z" c="#46302a" /><F d="M29.5 50q3 7 8 8 6-3 12.5-1 6.5-2 12.5 1 5-1 8-8 1 27-20.5 27T29.5 50z" c="#46302a" /><L d="M45 65q5 3 10 0" c="#f1c9b4" /></>, dress: V },
-  // קירח, שפם ומשקפיים
-  { skin: "#f2cdb0", hair: "#cfcac5", top: "#3f4a63", brows: "M36 37q5-2 9 0M55 37q5-2 9 0", mouth: "M46 69q4 2 8 0", front: <><F d="M29 52q-4-7-1-13 3 0 4 3zM71 52q4-7 1-13-3 0-4 3z" c="#cfcac5" /><F d="M50 60q-7-3-13 5 7 3 13-1 6 4 13 1-6-8-13-5z" c="#cfcac5" /><L d="M43 27q5-3 10-1" w={1.6} c="#fff" /></>, over: <Specs />, dress: <F d="M50 84l-8-4v8zM50 84l8-4v8z" c="#b5656b" /> },
+const ART: ReactNode[] = [
+  // לימון
+  <g key="0"><Leaf t="translate(52 25) rotate(-24)" /><Leaf t="translate(50 25) rotate(198) scale(.7)" c={GD} /><g transform="rotate(-28 50 56)"><F d="M14 56c4-2 6-4 9-9 6-11 16-17 28-17s22 7 27 17c2 5 5 7 9 9-4 2-7 5-9 9-6 11-16 17-27 17s-22-6-28-17c-3-5-5-7-9-9z" c="#f5cb4b" /><F d="M23 65c14 6 38 5 55-18 2 5 5 7 9 9-4 2-7 5-9 9-6 11-16 17-27 17s-22-6-28-17z" c="#e0a92f" o={0.55} /><L d="M32 46q6-8 15-9" w={3.5} c={W} o={0.85} /></g></g>,
+  // ענף זית
+  <g key="1"><L d="M22 82Q44 58 76 18" w={2.6} c={GD} /><Leaf t="translate(36 67) rotate(-112) scale(.95)" /><Leaf t="translate(48 54) rotate(-108)" c={GD} /><Leaf t="translate(60 39) rotate(-112) scale(.9)" /><Leaf t="translate(42 61) rotate(8) scale(.95)" c={GD} /><Leaf t="translate(56 44) rotate(2)" /><Leaf t="translate(76 18) rotate(-40) scale(.6)" /><L d="M34 69q9 3 12 6M52 49q-4-3-12-3" w={1.6} c={GD} /><ellipse cx="51" cy="79" rx="8" ry="10" transform="rotate(-30 51 79)" fill="#4b3f55" /><ellipse cx="66" cy="64" rx="7.5" ry="9.5" transform="rotate(-20 66 64)" fill="#7f9a4e" /><L d="M47 75q1-3 4-4M62 60q1-3 4-3" w={2} c={W} o={0.7} /></g>,
+  // ירח
+  <g key="2"><circle cx="50" cy="50" r="36" fill="#34406b" /><F d="M58 23a28 28 0 1 0 19 39A24 24 0 0 1 58 23z" c="#f6dfa0" /><F d="M36 34a28 28 0 0 0 41 28 28 28 0 0 1-49 6 28 28 0 0 1 8-34z" c="#e3bd6a" o={0.45} /><L d="M38 51q4 3 7 0" w={2} /><L d="M41 62q4 3 8 1" w={2} c="#c8645a" />{star(68, 34, 6)}{star(60, 48, 3.5)}{star(77, 48, 3)}</g>,
+  // דובדבנים
+  <g key="3"><L d="M62 18Q38 34 34 62M62 18Q68 38 67 60" w={2.6} c={GD} /><Leaf t="translate(61 19) rotate(166) scale(1.15)" /><circle cx="33" cy="70" r="16" fill="#b9333f" /><circle cx="67" cy="69" r="16" fill="#d2474c" /><path d="M18 75a16 16 0 0 0 30 0 20 20 0 0 1-30 0zM52 74a16 16 0 0 0 30 0 20 20 0 0 1-30 0z" fill="#7d1f30" fillOpacity=".4" /><L d="M25 66q1-5 6-6M59 65q1-5 6-6" w={3} c={W} o={0.85} /></g>,
+  // כדור דיסקו
+  <g key="4"><L d="M50 6v16" w={2} /><path d="M45 19h10v6H45z" fill={K} /><clipPath id="db"><circle cx="50" cy="55" r="31" /></clipPath><g clipPath="url(#db)"><path d="M19 24h62v62H19z" fill="#b9bfd6" />{[["#e9d5ee", 26, 32, 14, 9], ["#f7f4ff", 41, 32, 12, 9], ["#9aa3c4", 62, 32, 12, 9], ["#f5b9cf", 21, 42, 11, 10], ["#fffdf8", 33, 42, 13, 10], ["#cfe3f3", 55, 42, 11, 10], ["#8b93b8", 72, 42, 10, 10], ["#dfe3f2", 21, 53, 11, 10], ["#f7dc9c", 47, 53, 12, 10], ["#a6c9e8", 60, 53, 12, 10], ["#c9b2e4", 33, 64, 13, 9], ["#7f87ad", 60, 64, 13, 9], ["#f1c3d2", 47, 74, 12, 9], ["#7f87ad", 33, 74, 12, 9]].map(([c, x, y, w, h], i) => <rect key={i} x={x} y={y} width={w} height={h} fill={c as string} />)}<L d="M19 42h62M17 53h66M19 64h62M25 74h50M25 32h50" w={1.3} c="#5a6186" o={0.7} /><L d="M50 24v62M50 24q-20 31 0 62M50 24q20 31 0 62M50 24q-42 31 0 62M50 24q42 31 0 62" w={1.3} c="#5a6186" o={0.7} /></g><path d="M78 68a31 31 0 0 1-56 0 34 34 0 0 0 56 0z" fill="#3d3560" fillOpacity=".25" />{star(33, 36, 10)}{star(82, 27, 6)}{star(16, 70, 5)}</g>,
+  // צדף
+  <g key="5"><F d="M50 84c-5 0-9-2-10-7C22 70 12 55 14 40c1-5 6-7 10-5 1-8 9-12 14-7 3-8 21-8 24 0 5-5 13-1 14 7 4-2 9 0 10 5 2 15-8 30-26 37-1 5-5 7-10 7z" c="#f3b7a4" /><F d="M50 84c-5 0-9-2-10-7q10 4 20 0c-1 5-5 7-10 7z" c="#d98672" /><L d="M50 76V25M46 75Q36 52 37 30M54 75Q64 52 63 30M43 74Q26 58 24 37M57 74Q74 58 76 37" w={2} c="#d98672" /><L d="M20 44q-1 8 4 15" w={3} c={W} o={0.75} /><circle cx="74" cy="80" r="6" fill={W} /><circle cx="72.5" cy="78" r="1.8" fill="#fff" /></g>,
+  // פטרייה
+  <g key="6"><F d="M40 52h20q-1 18 5 30-15 7-30 0 6-12 5-30z" c="#f7ead2" /><F d="M55 52h5q-1 18 5 30-6 3-12 3 5-14 2-33z" c="#dcc6a0" o={0.7} /><F d="M14 53c0-22 16-35 36-35s36 13 36 35c0 5-16 8-36 8s-36-3-36-8z" c="#c94b41" /><F d="M14 53q36 9 72 0c0 5-16 8-36 8s-36-3-36-8z" c="#8f2d31" /><ellipse cx="36" cy="33" rx="7" ry="5.5" fill={W} /><ellipse cx="60" cy="29" rx="5" ry="4" fill={W} /><ellipse cx="70" cy="44" rx="6" ry="4.5" fill={W} /><ellipse cx="48" cy="46" rx="5" ry="3.5" fill={W} /><ellipse cx="25" cy="46" rx="4" ry="3" fill={W} /><L d="M26 86q3-8 1-13M30 87q1-5 5-8M70 87q0-7 4-11" w={2.4} c={G} /></g>,
+  // אספרסו
+  <g key="7"><L d="M42 30q-5-6 0-11t0-11M54 30q-5-6 0-11t0-11" w={2.6} c={W} /><ellipse cx="48" cy="80" rx="36" ry="7" fill="#d8c9b4" /><ellipse cx="48" cy="78" rx="36" ry="6.5" fill={W} /><path d="M70 47q17-3 15 9t-19 11" fill="none" stroke={W} strokeWidth="5" /><F d="M22 40h52q0 38-20 38H42Q22 78 22 40z" c={W} /><F d="M62 41h12q0 37-20 37h-5q13-8 13-37z" c="#e4d6c1" o={0.8} /><ellipse cx="48" cy="40" rx="26" ry="6.5" fill="#efe4d2" /><ellipse cx="48" cy="41" rx="22" ry="4.8" fill="#5c3827" /><ellipse cx="43" cy="40.5" rx="9" ry="1.9" fill="#b87b4b" /><L d="M27 58q21 6 42 0" w={2.4} c="#5b7fae" /></g>,
+  // אגס
+  <g key="8"><L d="M51 24q0-9 6-13" w={3} c="#6b4a34" /><Leaf t="translate(53 20) rotate(8) scale(.95)" /><F d="M50 21c9 0 11 8 12 16 2 10 16 16 16 31 0 13-12 21-28 21s-28-8-28-21c0-15 14-21 16-31 1-8 3-16 12-16z" c="#c3cf6a" /><F d="M56 23c5 3 5 9 6 14 2 10 16 16 16 31 0 13-12 21-28 21 26-14 16-42 6-66z" c="#94a745" o={0.55} /><L d="M31 63q1-8 6-13" w={3.5} c={W} o={0.8} /><F d="M27 74a28 21 0 0 0 18 14q-8-10-18-14z" c="#e5957b" o={0.45} />{[[48, 60], [55, 72], [44, 74], [52, 46]].map(([x, y]) => <circle key={x} cx={x} cy={y} r="1.1" fill="#7c8b3a" />)}</g>,
+  // חתול
+  <g key="9"><path d="M69 80q20-2 15-19-3-8-9-3" fill="none" stroke={K} strokeWidth="6" strokeLinecap="round" /><F d="M34 34l-5-19 15 9q7-2 13 0l15-9-5 19q5 8 1 16 9 9 7 26 0 8-8 8H34q-8 0-8-8-2-17 7-26-4-8 1-16z" /><ellipse cx="42" cy="38" rx="5" ry="4" fill="#f4d35e" /><ellipse cx="59" cy="38" rx="5" ry="4" fill="#f4d35e" /><ellipse className="pupil" cx="42" cy="38" rx="1.5" ry="3.7" fill={K} /><ellipse className="pupil" cx="59" cy="38" rx="1.5" ry="3.7" fill={K} /><path d="M36 34h12v3.500H36zM53 34h12v3.500H53z" fill={K} /><path d="M48.5 45h4l-2 2.500z" fill="#e79a97" /><L d="M36 45l-13-2M36 48l-12 2M65 45l13-2M65 48l12 2" w={1.1} c={W} o={0.8} /><path d="M35 53q15 7 31 0" fill="none" stroke="#c8443f" strokeWidth="4" /><circle cx="50.5" cy="59" r="3.4" fill="#f4c843" /><L d="M43 84v-8M57 84v-8" w={1.5} c="#5b534d" /></g>,
+  // פרח
+  <g key="10"><L d="M50 50q3 20-3 42" w={3} c={GD} /><Leaf t="translate(49 77) rotate(-28)" /><Leaf t="translate(48 84) rotate(205) scale(.85)" c={GD} /><g transform="translate(50 40)">{ray(9, (a) => <ellipse key={a} cx="0" cy="-19" rx="7.2" ry="13" transform={`rotate(${a})`} fill={W} />)}{ray(9, (a) => <path key={a} d="M0-10v-9" stroke="#e3d5bf" strokeWidth="1.3" strokeLinecap="round" transform={`rotate(${a})`} />)}<circle r="9.5" fill="#f0b53d" /><path d="M-9 3a9.5 9.5 0 0 0 18 0 12 12 0 0 1-18 0z" fill="#c47f24" fillOpacity=".55" /></g></g>,
+  // סרדינים
+  <g key="11"><rect x="12" y="30" width="76" height="48" rx="14" fill="#c9564a" /><rect x="17" y="34" width="66" height="38" rx="10" fill="#f2dcae" />{[41, 53, 65].map((y, i) => <g key={y} transform={`translate(${i % 2 ? 100 : 0} ${y}) scale(${i % 2 ? -1 : 1} 1)`}><path d="M23 0q14-9 40-1l10-5q-2 6 0 12l-10-5Q37 9 23 0z" fill="#8fb0c4" /><path d="M23 0q20 6 40 1Q37 9 23 0z" fill="#e6eef2" /><circle cx="30" cy="-1.3" r="1.7" fill={K} /><L d="M36-4q3 4 0 7M44-3l3 0M51-2.500l3 0" w={1.2} c="#51758c" /></g>)}<path d="M20 30q-2-14 12-15h42q9 0 9 7t-9 7H34q-6 0-6 3" fill="#d9d3cb" /><path d="M34 20h38" stroke="#fff" strokeWidth="2" strokeLinecap="round" /><circle cx="75" cy="22" r="3.5" fill="#a79f96" /></g>,
+  // מרטיני
+  <g key="12"><F d="M14 20h72L50 56z" c="#fffdf6" o={0.75} /><F d="M23 29h54L50 56z" c="#cfe0a4" /><L d="M14 20h72L50 56z" w={2.6} /><L d="M50 56v30M33 87h34" w={2.8} /><g transform="rotate(24 54 30)"><L d="M54 4v44" w={2} c="#a9763f" /><ellipse cx="54" cy="24" rx="7.5" ry="6.5" fill="#7f9a4e" /><ellipse cx="54" cy="37" rx="7.5" ry="6.5" fill="#8dab58" /><circle cx="51" cy="24" r="2.3" fill="#c8443f" /><circle cx="51" cy="37" r="2.3" fill="#c8443f" /></g><L d="M24 25l9 9" w={2.4} c="#fff" /></g>,
+  // תאנה
+  <g key="13"><F d="M36 12q4 1 5 8 25 10 25 38 0 28-29 28T9 58q0-24 21-38-1-6 6-8z" c="#5b3f66" /><F d="M38 20q24 12 24 38 0 26-26 28 24-26 2-66z" c="#37264a" o={0.5} /><L d="M20 56q1-13 10-21" w={3} c="#c9a8cf" o={0.8} /><L d="M34 30q-6 22-2 52" w={1.3} c="#8a6a96" /><F d="M66 32q4 1 4 6 20 8 20 28 0 21-23 21T44 66q0-19 18-28 0-5 4-6z" c="#7a5a82" /><F d="M67 42q18 7 18 24 0 16-18 16T49 66q0-17 18-24z" c="#f4e3c4" /><F d="M67 49q12 6 12 17t-12 11-12-11 12-17z" c="#d2606a" />{ray(10, (a, i) => <circle key={a} cx={67 + Math.round(70 * Math.sin((a * Math.PI) / 180)) / 10} cy={66 - Math.round(80 * Math.cos((a * Math.PI) / 180)) / 10} r={i % 2 ? 1.2 : 1.6} fill="#f7d58a" />)}<path d="M67 58v13" stroke="#f4e3c4" strokeWidth="2.6" strokeLinecap="round" /></g>,
+  // שמש
+  <g key="14"><g transform="translate(50 50)">{ray(12, (a, i) => i % 2 ? <path key={a} d="M-3-27q-4-7 1-12t0-6q10 6 4 13-2 3 1 5z" fill="#e8874a" transform={`rotate(${a})`} /> : <path key={a} d="M-6-25L0-45 6-25z" fill="#f2b33d" transform={`rotate(${a})`} />)}<circle r="25" fill="#f7cd5b" /><path d="M0-25a25 25 0 0 1 0 50q-9 0-14-4 24-10 14-46z" fill="#e8a13a" fillOpacity=".45" /></g><L d="M36 47q4-4 9 0M55 47q5-4 9 0" w={2.2} /><L d="M50 48q-1 6-3 8 2 2 5 1" w={1.7} /><L d="M43 62q7 5 14 0" w={2.4} c="#b8413c" /><circle cx="37" cy="56" r="3.8" fill="#e2705f" fillOpacity=".45" /><circle cx="63" cy="56" r="3.8" fill="#e2705f" fillOpacity=".45" /></g>,
+  // קקטוס
+  <g key="15"><path d="M50 68V30M50 56H34q-6 0-6-7v-8M50 48h15q6 0 6-7v-7" fill="none" stroke={G} strokeWidth="14" strokeLinecap="round" strokeLinejoin="round" /><path d="M54 68V28M34 60q-7-1-8-9M69 50q6-2 6-9" fill="none" stroke={GD} strokeWidth="3" strokeOpacity=".55" strokeLinecap="round" />{[[47, 32], [52, 41], [46, 50], [52, 60], [28, 44], [36, 56], [71, 38], [62, 48]].map(([x, y]) => <L key={`${x}${y}`} d={`M${x - 2} ${y}h4M${x} ${y - 2}v4`} w={1.1} c={W} />)}<g transform="translate(50 21)">{ray(6, (a) => <ellipse key={a} cy="-4.5" rx="3" ry="5" fill="#e88aa5" transform={`rotate(${a})`} />)}<circle r="2.6" fill="#f7cd5b" /></g><F d="M31 66h38l-4 23H35z" c="#cf7350" /><path d="M28 63h44v7H28z" fill="#e08a64" /><F d="M60 70h9l-4 19h-9z" c="#a9553a" o={0.5} /></g>,
 ];
 
-const Eye = ({ x, lid }: { x: number; lid?: number }) => <g><ellipse cx={x} cy="49" rx="4.6" ry="3.6" fill="#fff" /><circle className="pupil" cx={x} cy="49" r="2.5" fill={K} />{lid ? <path d={`M${x - 5.2} 49.300a5.2 4.6 0 0 1 10.4 0z`} fill={K} fillOpacity=".55" /> : null}<L d={`M${x - 5} 48.500q5-6 10 0`} w={1.9} /></g>;
-
-/** dark = רק מבט מתוך החושך, לפני שהפילם התפתח */
+/** dark = עיניים שמציצות מהחושך, לפני שמגלים */
 export function Face({ n, dark, cls = "" }: { n: number; dark?: boolean; cls?: string }) {
-  const i = ((n % FACES) + FACES) % FACES, w = WHO[i];
-  return (
-    <svg className={`face ${cls}`} viewBox={dark ? "18 14 64 64" : "0 0 100 100"} aria-hidden="true" style={{ "--d": `${(i * 0.7) % 4}s` } as CSSProperties}>
-      {dark ? <g className="eyes"><Eye x={41} /><Eye x={59} /></g> : <>
-        {w.back}
-        <path d="M12 100q2-20 26-22l12 3 12-3q24 2 26 22z" fill={w.top} />
-        <path d="M42 64h16v14q-8 8-16 0z" fill={w.skin} /><path d="M42 70q8 5 16 0v4q-8 5-16 0z" fill={K} fillOpacity=".12" />
-        <circle cx="29.5" cy="51" r="4.5" fill={w.skin} /><circle cx="70.5" cy="51" r="4.5" fill={w.skin} />
-        <path d="M30 44q0-20 20-20t20 20v9q0 22-20 22T30 53z" fill={w.skin} />
-        {w.dress}
-        <g fill="#e2705f" fillOpacity=".2"><circle cx="37" cy="59" r="4.5" /><circle cx="63" cy="59" r="4.5" /></g>
-        <g className="eyes"><Eye x={41} lid={w.lid} /><Eye x={59} lid={w.lid} /></g>
-        <L d="M50.5 50q-1 5-2.5 7.5 1.5 1.5 4 .5" w={1.7} />
-        {w.mouth && <L d={w.mouth} />}
-        {w.front}{w.brows && <L d={w.brows} w={2.2} />}{w.over}
-      </>}
-    </svg>
-  );
+  if (dark) return <svg className={`face ${cls}`} viewBox="18 14 64 64" aria-hidden="true"><g className="eyes">{[41, 59].map((x) => <g key={x}><path d={`M${x - 6} 48q6-6 12 0-6 6-12 0z`} fill={W} /><circle className="pupil" cx={x} cy="48" r="2.6" fill={K} /></g>)}</g></svg>;
+  return <svg className={`face ${cls}`} viewBox="0 0 100 100" aria-hidden="true">{ART[((n % FACES) + FACES) % FACES]}</svg>;
 }
 
-export const Glass = () => <svg className="glass" viewBox="0 0 60 90" aria-hidden="true"><path d="M8 8h44q0 30-22 32Q8 38 8 8z" fill="#fff" stroke={K} strokeWidth="4" strokeLinejoin="round" /><path d="M11 20h38q-4 17-19 18-15-1-19-18z" fill="#c4576a" /><path d="M30 40v36M16 80h28" stroke={K} strokeWidth="4" strokeLinecap="round" /></svg>;
+export const Glass = () => <svg className="glass" viewBox="0 0 60 90" aria-hidden="true"><path d="M8 8h44q0 30-22 32Q8 38 8 8z" fill="#fff" fillOpacity=".8" stroke={K} strokeWidth="3" strokeLinejoin="round" /><path d="M11 20h38q-4 17-19 18-15-1-19-18z" fill="#c4576a" /><path d="M30 40v36M16 80h28" stroke={K} strokeWidth="3.5" strokeLinecap="round" /></svg>;

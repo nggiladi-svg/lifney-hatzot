@@ -217,3 +217,24 @@ body:has(.quiz.q3) { background:#dccff5; } body:has(.quiz.q4) { background:#ffdc
 .phone .song { flex:none; flex-direction:column; align-items:center; gap:18px; text-align:center; } .phone .s-text { display:grid; gap:14px; justify-items:center; } .phone .song p { font-size:34px; } .phone .song p.long { font-size:27px; } .phone .ask2 { font-size:19px; } .phone .vinyl { width:min(34vw,16dvh); order:-1; } .phone .listen { min-height:52px; padding:0 24px; font-size:18px; } .phone .song .mystery { width:200px; }
 @media (prefers-reduced-motion:reduce) { .vinyl { animation:none; } }
 .wordin.songin { font-size:21px; }
+
+/* ---------- אייקונים, עומק ורקעים ---------- */
+.face { padding:7%; } .buddy .film { align-items:center; }
+.dotface .face { padding:4%; }
+.quiz.pick { --bg:#ffebb3; gap:18px; } body:has(.quiz.pick) { background:#ffebb3; } .pick h1 { font-size:34px; }
+.p-now { display:flex; align-items:center; gap:20px; min-height:178px; } .p-now .pol { width:136px; flex:none; padding:9px 9px 0; } .p-now figcaption { font-size:18px; min-height:38px; } .p-now p { display:grid; gap:4px; animation:rise .45s var(--ease); } .p-now b { font-size:27px; font-weight:900; line-height:1.1; } .p-now p span { font-size:18px; line-height:1.35; text-wrap:balance; }
+.faces button { border-radius:18px; background:rgba(255,255,255,.62); } .faces .face { padding:9%; } .faces [aria-checked=true] { background:#fff; } .faces button:disabled { opacity:.28; filter:grayscale(1); }
+.facepick em { font-style:normal; }
+.seat:not(.done) .pol { opacity:.75; } .seat:not(.done) .face { filter:grayscale(1) opacity(.45); } .seat .film { transition:filter .8s; } .seat:not(.done) .film { filter:saturate(.35); } .seat .face { transition:filter .9s; }
+.stage,.lobby { isolation:isolate; } .stage.phone { position:relative; } .phone.s-count { position:relative; }
+.stage::before,.stage::after,.lobby::before,.lobby::after { content:""; position:absolute; z-index:-1; pointer-events:none; background:rgba(255,255,255,.26); }
+.stage::before,.lobby::before { width:58%; aspect-ratio:1; left:-16%; bottom:-34%; border-radius:58% 42% 47% 53%/46% 55% 45% 54%; animation:drift 26s ease-in-out infinite alternate; } .stage::after,.lobby::after { width:34%; aspect-ratio:1.15; right:-9%; top:-20%; border-radius:44% 56% 61% 39%/55% 42% 58% 45%; animation:drift 32s ease-in-out infinite alternate-reverse; }
+.stage.tv,.lobby { overflow:hidden; } .stage.phone { overflow-x:clip; } .s-album::before,.s-album::after,.s-poll::before,.s-poll::after { display:none; }
+@keyframes drift { to { transform:rotate(24deg) scale(1.08); } }
+body::after { content:""; position:fixed; inset:0; z-index:50; pointer-events:none; opacity:.16; mix-blend-mode:multiply; background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .35 0 0 0 0 .3 0 0 0 0 .25 0 0 0 .55 0'/%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23n)'/%3E%3C/svg%3E"); }
+.deep { flex:1; display:flex; flex-direction:column; justify-content:center; } .dq { font-weight:900; line-height:1.12; letter-spacing:-.025em; text-wrap:balance; animation:rise .9s var(--ease) both; } .ds { animation:fade 1s 1.6s both; }
+.tv .dq { font-size:7.6em; max-width:13em; } .tv .ds { font-size:2.7em; margin-top:1.1em; } .phone .dq { font-size:38px; } .phone .ds { font-size:19px; margin-top:18px; }
+.starter { display:flex !important; align-items:center; justify-content:flex-start !important; } .starter p { display:grid; } .tv .starter { gap:1.6em !important; } .tv .starter .dotface { font-size:3.4em; } .tv .starter b { font-size:2.8em; font-weight:900; } .tv .starter span:not(.dotface) { font-size:1.9em; } .phone .starter { gap:14px; flex-direction:row !important; } .phone .starter .dotface { font-size:34px; } .phone .starter b { font-size:21px; font-weight:900; }
+.fate small { display:block; font-weight:500; animation:fade .8s .6s both; } .tv .fate small { font-size:2.3em; margin-bottom:1.1em; } .phone .fate small { font-size:17px; margin-bottom:12px; } .tell { font-weight:800; } .phone .tell { font-size:20px; } .tv .s-who .tell,.tv.s-who .tell,.tv.s-song .tell { font-size:2.5em; }
+.w-icon { font-weight:500; margin-right:auto; } .tv .w-icon { font-size:1.5em; }
+@media (prefers-reduced-motion:reduce) { .stage::before,.stage::after,.lobby::before,.lobby::after { animation:none; } }

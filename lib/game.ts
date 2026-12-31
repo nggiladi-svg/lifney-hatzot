@@ -1,7 +1,7 @@
 import { randomBytes, randomInt } from "node:crypto";
 import { ApiError, store } from "./store";
 import type { FileRef } from "./photos";
-import { FATES } from "./funny";
+import { DEEP, FATES } from "./funny";
 import { AlbumPerson, Draft, LIM, MAX, Name, Own, Photo, POLLS, Pub, Round, Song, SONGS, Stage, State, Step, View } from "./types";
 
 export type Meta = { host: string; album: string; demo: boolean; at: number };
@@ -131,6 +131,10 @@ export function buildScript(b: Base, f: Full): Step[] {
   if (so.length) cheers("song");
   so.forEach((s, i) => { for (const open of [false, true]) out.push({ k: "song", g: `m${s}`, r: "song", s, n: i + 1, of: so.length, open }); });
 
+  const de = shuffle(act).slice(0, 3), dq = shuffle(DEEP.map((_, i) => i));
+  cheers("deep");
+  de.forEach((s, i) => out.push({ k: "deep", g: `e${i}`, r: "deep", s, i: dq[i], n: i + 1, of: de.length }));
+
   const tx = shuffle(act.filter((s) => act.some((o) => f.thx[o][s])));
   if (tx.length) cheers("thx");
   tx.forEach((s) => {
@@ -236,6 +240,7 @@ export async function view(code: string, b: Base, c: Creds): Promise<View> {
         stage = { k: "thx", s: cur.s, name: nm(cur.s), total: cur.from.length, yours: me.slot === cur.s,
           notes: cur.from.slice(0, cur.n).flatMap((o) => (f.thx[o][cur.s] ? [{ from: nm(o), text: f.thx[o][cur.s]! }] : [])) };
         break;
+      case "deep": stage = { k: "deep", s: cur.s, name: nm(cur.s), q: DEEP[cur.i][0], small: DEEP[cur.i][1], n: cur.n, of: cur.of, yours: me.slot === cur.s }; break;
       case "fate": stage = { k: "fate", s: cur.s, name: nm(cur.s), text: FATES[cur.f], n: cur.n, of: cur.of, yours: me.slot === cur.s }; break;
       case "wish": stage = { k: "wish", n: cur.n, of: cur.of, items: cur.s.flatMap((s) => (f.ans[s].wish ? [{ s, name: nm(s), text: f.ans[s].wish! }] : [])) }; break;
       case "count": stage = { k: "count", go: cur.go }; break;

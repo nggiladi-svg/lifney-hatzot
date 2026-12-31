@@ -1,18 +1,19 @@
 "use client";
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { SONG_OF, type AlbumPerson, type Name, type Photo, type Round, type Stage as S, type View } from "@/lib/types";
-import { quip } from "@/lib/funny";
+import { ask, quip } from "@/lib/funny";
+import { ICONS } from "@/lib/icons";
 import { Glass } from "./Face";
 import { Buddy, Confetti, Dot, Polaroid, Qr, tilt, tint, TINTS } from "./ui";
 import { Wall } from "./Wall";
 
 type Props = { view: View; stage: S; tv: boolean; now: () => number; onVote?: (s: number) => void; shutter: () => void };
 const NEXT: Partial<Record<Round, string>> = {
-  poll: "עכשיו השולחן מצביע", photo: "עכשיו: של מי התמונה?", song: "עכשיו: של מי השיר?", thx: "עכשיו, רגע של תודה", fate: "עכשיו התחזית ל-2027", wish: "עכשיו מה שבאמת רוצים", count: "עכשיו סופרים",
+  poll: "עכשיו השולחן מצביע", photo: "עכשיו: של מי התמונה?", song: "עכשיו: של מי השיר?", deep: "עכשיו רגע בלי טלפונים", thx: "עכשיו, רגע של תודה", fate: "עכשיו התחזית ל-2027", wish: "עכשיו מה שבאמת רוצים", count: "עכשיו סופרים",
 };
 const img = (id: string) => `/api/img/${id}`;
-const BG: Record<S["k"], string> = { cheers: "", who: "#cdeaf6", poll: "#fff", photo: "#fbd7e5", song: "#dccff5", thx: "#fff6ea", fate: "#e2efc1", wish: "#ffebb3", count: "#ffebb3", album: "#fff" };
-const CHEER: Record<Round, string> = { who: "#cdeaf6", poll: "#ffcdb9", photo: "#cbd9f8", song: "#c9efe4", thx: "#f8c9dc", fate: "#ffebb3", wish: "#c5e8d5", count: "#f8c9cb", album: "#fff" };
+const BG: Record<S["k"], string> = { cheers: "", who: "#cdeaf6", poll: "#fff", photo: "#fbd7e5", song: "#dccff5", deep: "#c9d6ee", thx: "#fff6ea", fate: "#e2efc1", wish: "#ffebb3", count: "#ffebb3", album: "#fff" };
+const CHEER: Record<Round, string> = { who: "#cdeaf6", poll: "#ffcdb9", photo: "#cbd9f8", song: "#c9efe4", deep: "#dccff5", thx: "#f8c9dc", fate: "#ffebb3", wish: "#c5e8d5", count: "#f8c9cb", album: "#fff" };
 const bgOf = (s: S) => (s.k === "cheers" ? CHEER[s.r] : (s.k === "photo" || s.k === "song") && s.open && s.s !== undefined ? tint(s.s) : BG[s.k]);
 const faceOf = (v: View, s: number) => v.players.find((p) => p.s === s)?.face ?? s;
 const names = (a: string[]) => (a.length < 2 ? a.join("") : `${a.slice(0, -1).join(", ")} ו${/^[א-ת]/.test(a[a.length - 1]) ? "" : "-"}${a[a.length - 1]}`);
@@ -93,17 +94,25 @@ function Inner({ stage: s, view, tv, now, onVote }: Props) {
           {s.open ? (
             <footer className="story">
               {s.ach && <p className="ach"><span>ההישג של השנה</span><strong><bdi>{s.ach}</bdi></strong></p>}
-              <p className="tell">{s.yours ? "הבמה שלך. מה הסיפור?" : <><bdi>{s.name}</bdi>, מה הסיפור?</>}{!!s.right?.length && <em>ניחוש נכון: {names(s.right)}</em>}</p>
+              <p className="tell"><bdi>{s.name}</bdi>, {ask("photo", s.n)}{!!s.right?.length && <em>ניחוש נכון: {names(s.right)}</em>}</p>
             </footer>
           ) : <Foot {...{ s, view, tv, onVote }} yours="ששש, זו שלך" />}
         </>
       );
     }
 
+    case "deep": return (
+      <>
+        <header><h2>רגע בלי טלפונים</h2><Count n={s.n} of={s.of} /></header>
+        <div className="deep" key={s.n}><p className="dq">{s.q}</p><p className="ds">{s.small}</p></div>
+        <footer className="starter"><Dot s={s.s} face={faceOf(view, s.s)} /><p><b>{s.yours ? "הפעם מתחילים איתך" : <>מתחילים עם <bdi>{s.name}</bdi></>}</b><span>ואז כל מי שרוצה</span></p></footer>
+      </>
+    );
+
     case "fate": return (
       <>
         <header><h2>התחזית הרשמית ל-2027</h2><span className="of">מבוססת על כלום</span></header>
-        <div className="fate" key={s.n}><Buddy s={s.s} face={faceOf(view, s.s)} name={s.name} n={s.n} cls="show" /><p><bdi>{s.text}</bdi></p></div>
+        <div className="fate" key={s.n}><Buddy s={s.s} face={faceOf(view, s.s)} name={s.name} n={s.n} cls="show" /><div><small>{ICONS[faceOf(view, s.s)]?.[0]}: {ICONS[faceOf(view, s.s)]?.[1]}</small><p><bdi>{s.text}</bdi></p></div></div>
         <footer><p className="voted">{s.n} מתוך {s.of}</p></footer>
       </>
     );
@@ -137,7 +146,7 @@ const Quip = ({ t }: { t: string }) => <p className="quip">{t}</p>;
 const Voted = ({ s }: { s: { voted: number; voters: number } }) => <p className="voted">{s.voted === 0 ? "מצביעים מהטלפון" : s.voted >= s.voters ? "כולם הצביעו" : <>הצביעו {s.voted} מתוך {s.voters}</>}</p>;
 
 function Foot({ s, view, tv, onVote, yours }: { s: Extract<S, { k: "who" | "photo" | "song" }>; view: View; tv: boolean; onVote?: (s: number) => void; yours: string }) {
-  if (s.open) return <footer>{"right" in s && <p className="voted">{s.right?.length ? `ניחוש נכון: ${names(s.right)}` : "אף ניחוש נכון. כל הכבוד על המסתורין."}</p>}</footer>;
+  if (s.open) return <footer>{s.k !== "photo" && <p className="tell"><bdi>{s.name}</bdi>, {ask(s.k, s.n)}</p>}{"right" in s && <p className="voted">{s.right?.length ? `ניחוש נכון: ${names(s.right)}` : "אף ניחוש נכון. כל הכבוד על המסתורין."}</p>}</footer>;
   const mute = s.k === "photo" && s.yours;
   return (
     <footer>

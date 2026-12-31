@@ -12,6 +12,7 @@ let got = {}, album = false;
 const drive = async (p, tag) => { for (let i = 0; i < 200; i++) { const c = await p.locator(".stage").getAttribute("class"); const m = await p.locator(".stage .moment").count(); const k = m ? "moment" : c.includes("s-photo open") || (c.includes("s-photo") && c.includes("open")) ? "photo" : c.includes("s-thx") && await p.locator("blockquote").count() ? "thx" : c.includes("s-wish") ? "wish" : c.includes("s-poll") && !c.includes("open") ? "poll" : "";
   if (k && !got[tag + k]) { got[tag + k] = 1; await p.waitForTimeout(k === "poll" ? 6500 : k === "moment" ? 1000 : 4000); await p.screenshot({ path: `${O}/d-${tag}-${k}.png` }); }
   if (c.includes("s-album")) { album = true; return; }
+  if (tag === "tv") { const r = await p.evaluate(() => { const e = document.querySelector(".stage"), b = e.getBoundingClientRect(); return b.height >= innerHeight - 1 && b.top <= 1 && (e.className.includes("album") || [...e.children].every((x) => x.getBoundingClientRect().bottom <= innerHeight + 2)); }); if (!r) errs.push("מסך לא מלא: " + c); }
   const before = await p.locator(".stage").innerHTML(); await p.click(".hb .btn"); await p.waitForFunction((b) => document.querySelector(".stage").innerHTML !== b, before, { timeout: 5000 }).catch(() => {}); } };
 await Promise.all([drive(tv, "tv"), drive(ph, "p")]);
 console.log("album", album, Object.keys(got).join(" "), "errors", errs); await br.close(); process.exit(album && !errs.length ? 0 : 1);

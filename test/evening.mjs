@@ -19,7 +19,7 @@ const H = JSON.parse(await tv.evaluate((c) => localStorage.getItem("lh:" + c), c
 const get = async (h = {}) => (await fetch(api, { headers: h })).json();
 const act = (d, h) => fetch(`${api}/act`, { method: "POST", headers: h, body: JSON.stringify(d) });
 const ph = await Promise.all(NAMES.map(() => ctx({ ...devices["iPhone 13"], defaultBrowserType: undefined, viewport: { width: 390, height: 844 } })));
-await Promise.all(ph.map(async (p, i) => { await p.goto(`${BASE}/t/${code}`); await p.fill(".namein", NAMES[i]); await p.click("text=לשולחן"); await p.waitForSelector(".wordin"); }));
+await Promise.all(ph.map(async (p, i) => { await p.goto(`${BASE}/t/${code}`); await p.fill(".namein", NAMES[i]); await p.click("text=לשולחן"); await p.waitForSelector(".faces"); await p.locator(".faces button:not([disabled])").nth(i).click(); await p.click("text=זה האייקון שלי"); await p.waitForSelector(".wordin"); }));
 ok((await get({ "x-h": H })).players.length === 6, "6 הצטרפו בו זמנית, אף מקום לא נדרס");
 ok((await get()).players.length === 0, "קוד בלבד לא מגלה כלום");
 await Promise.all(ph.map(async (p, i) => { const w = p.locator(".wordin"); await w.nth(0).fill(["קפה", "גשם", "שקט", "כדורגל", "ים", "אופניים"][i]); await w.nth(1).fill("ועוד " + i); await w.nth(2).fill("<b>סוף</b>"); await p.click(".q-nav .btn"); }));

@@ -1,6 +1,7 @@
 import { body, creds, guard, route } from "@/lib/http";
 import { ApiError, store } from "@/lib/store";
 import { answerOf, base, buildScript, clean, fileKey, full, ID_RE, K, SCREENS, who } from "@/lib/game";
+import { ICONS } from "@/lib/icons";
 import { dropPhoto } from "@/lib/photos";
 import { Draft, LIM, MAX, State } from "@/lib/types";
 
@@ -28,7 +29,9 @@ export const POST = route<P>(async (r, { code }) => {
     }
     case "face": {
       const p = player();
-      await s.write([[k.p(p), { ...me.player!, face: slot(a.v, 12) }]], k.ver);
+      const v = slot(a.v, ICONS.length);
+      if (b.players.some((x, i) => x && i !== p && (x.face ?? i) === v)) throw new ApiError(409, "האייקון הזה כבר נתפס");
+      await s.write([[k.p(p), { ...me.player!, face: v }]], k.ver);
       return { ok: true };
     }
     case "thanks": {

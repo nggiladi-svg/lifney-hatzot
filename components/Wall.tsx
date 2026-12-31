@@ -1,5 +1,6 @@
 "use client";
 import { SONG_OF, type AlbumPerson } from "@/lib/types";
+import { ICONS } from "@/lib/icons";
 import { Buddy, Polaroid, tint } from "./ui";
 
 /** קיר הפולארוידים, מסודר לפי אנשים */
@@ -8,7 +9,7 @@ export function Wall({ people }: { people: AlbumPerson[] }) {
     <div className="wall">
       {people.map((p) => (
         <section key={p.tint} style={{ "--c": tint(p.tint) } as React.CSSProperties}>
-          <div className="w-head"><Buddy s={p.tint} face={p.face} /><h3><bdi>{p.name}</bdi></h3></div>
+          <div className="w-head"><Buddy s={p.tint} face={p.face} /><h3><bdi>{p.name}</bdi></h3><span className="w-icon">{ICONS[p.face]?.[0]}</span></div>
           {p.words && <p className="w-words">{p.words.map((w, i) => <span key={i}><bdi>{w}</bdi></span>)}</p>}
           <div className="w-photos">
             {p.photos.map((x, i) => <Polaroid key={x.id} src={`/api/img/${x.id}`} ar={x.w / x.h} caption={x.caption} n={p.tint + i} />)}

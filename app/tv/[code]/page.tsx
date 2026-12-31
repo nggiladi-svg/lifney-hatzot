@@ -83,7 +83,7 @@ function Lobby({ view, h }: { view: View; h: ReturnType<typeof useHost> }) {
       <div className="lb-people">
         <h2>{n === 0 ? "מי ראשון?" : !view.locked ? "מי כאן?" : done === n ? "כולם מוכנים" : `סיימו ${done} מתוך ${n}`}</h2>
         <ul className={n > 6 ? "many" : ""}>{view.players.map((p) => (
-          <li key={p.s} className={`seat ${p.done ? "done" : ""} ${p.on ? "" : "off"}`}><Buddy s={p.s} face={p.face} name={p.name} dark={!p.done} cls={p.done ? "show" : ""} />
+          <li key={p.s} className={`seat ${p.done ? "done" : ""} ${p.on ? "" : "off"}`}><Buddy s={p.s} face={p.face} name={p.name} cls="show" />
             {view.host && <button className="icon" aria-label={`להוציא את ${p.name}`} onClick={() => { if (confirm(`להוציא את ${p.name} מהשולחן? התשובות יימחקו.`)) h.run({ type: "kick", s: p.s }); }}><Icon n="x" /></button>}</li>
         ))}</ul>
         {n > 0 && <p className="lb-hint">{view.locked ? "שאלת התודות פתוחה בטלפונים" : "אפשר כבר להתחיל את השאלון בטלפון"}</p>}
