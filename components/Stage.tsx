@@ -1,0 +1,186 @@
+"use client";
+import { useEffect, useRef, useState, type CSSProperties } from "react";
+import type { AlbumPerson, Name, Photo, Round, Stage as S, View } from "@/lib/types";
+import { Confetti, Polaroid, Qr, tilt } from "./ui";
+import { Wall } from "./Wall";
+
+type Props = { view: View; stage: S; tv: boolean; now: () => number; onVote?: (s: number) => void; shutter: () => void };
+const NEXT: Partial<Record<Round, string>> = {
+  poll: "עכשיו השולחן מצביע", photo: "עכשיו: של מי התמונה?", thx: "עכשיו, רגע של תודה", wish: "עכשיו פותחים את 2027", count: "עכשיו סופרים",
+};
+const img = (id: string) => `/api/img/${id}`;
+const names = (a: string[]) => (a.length < 2 ? a.join("") : `${a.slice(0, -1).join(", ")} ו${/^[א-ת]/.test(a[a.length - 1]) ? "" : "-"}${a[a.length - 1]}`);
+
+export function Stage(p: Props) {
+  const { stage: s, view, shutter } = p;
+  const open = "open" in s ? s.open : false;
+  const notes = s.k === "thx" ? s.notes.length : 0;
+  const seen = useRef("");
+  useEffect(() => {
+    const id = `${view.run}:${view.idx}`;
+    if (seen.current && seen.current !== id && open && s.k !== "poll") shutter();
+    seen.current = id;
+  }, [view.run, view.idx, open, notes, s.k, shutter]);
+  return <div className={`stage ${p.tv ? "tv" : "phone"} s-${s.k} ${open ? "open" : ""}`}><Inner {...p} /></div>;
+}
+
+function Inner({ stage: s, view, tv, now, onVote }: Props) {
+  const fresh = now() - view.at < 9000;
+  switch (s.k) {
+    case "cheers": return <div className="cheers" key={view.idx}><h1>לחיים!</h1><p>{NEXT[s.r]}</p></div>;
+
+    case "who": return (
+      <>
+        <header><h2>מי כתב את זה?</h2><Count n={s.n} of={s.of} /></header>
+        <div className="who">
+          <ul className="words" key={s.n}>{s.words.map((w, i) => <li key={i} style={{ "--i": i } as CSSProperties}><bdi>{w}</bdi></li>)}</ul>
+          {(tv || s.open) && <Polaroid key={s.open ? "o" : "c"} n={s.n} cls="mystery" text={s.open ? s.name : undefined} develop={s.open ? "fast" : undefined}>{!s.open && <b className="q">?</b>}</Polaroid>}
+        </div>
+        <Foot {...{ s, view, tv, onVote }} yours="אלה המילים שלך. אפשר להצביע, רק כדי לבלבל." />
+      </>
+    );
+
+    case "poll": {
+      const max = Math.max(0, ...Object.values(s.tally));
+      const top = s.options.filter((o) => max && s.tally[o.s] === max);
+      return (
+        <>
+          <header><h2 className="ask">{s.q}</h2></header>
+          <ul className={`bars ${s.options.length > 6 ? "many" : ""}`}>
+            {s.options.map((o) => {
+              const n = s.tally[o.s] ?? 0;
+              const win = s.open && top.some((t) => t.s === o.s);
+              const row = <><span className="bn"><bdi>{o.name}</bdi></span><span className="track"><i style={{ width: `${(n / Math.max(1, s.voters)) * 100}%` }} /></span><b>{n || ""}</b></>;
+              return <li key={o.s} className={`${win ? "win" : ""} ${view.vote === o.s ? "mine" : ""}`}>{!tv && onVote && !s.open ? <button onClick={() => onVote(o.s)} aria-pressed={view.vote === o.s}>{row}</button> : <div>{row}</div>}</li>;
+            })}
+          </ul>
+          <footer>{s.open ? <p className="verdict">{top.length ? <>השולחן החליט: <mark>{names(top.map((t) => t.name))}</mark></> : "השולחן שומר על זכות השתיקה"}</p> : <Voted s={s} />}</footer>
+        </>
+      );
+    }
+
+    case "photo": {
+      const slow = !s.open && fresh ? "slow" : undefined;
+      const all: Photo[] = [...(s.photo ? [s.photo] : []), ...(s.open ? s.more ?? [] : [])];
+      return (
+        <>
+          <header>{s.open ? <h2 className="name"><mark><bdi>{s.name}</bdi></mark></h2> : <h2>{s.photo ? "של מי התמונה?" : "של מי הרגע הזה?"}</h2>}<Count n={s.n} of={s.of} /></header>
+          {all.length ? <Photos key={s.n} list={all} tv={tv} slow={slow} open={s.open} n={s.n} seed={s.n} />
+            : s.moment ? <div className="ph-area one"><Polaroid key={s.n} cls="moment" text={s.moment} bg={s.tint} n={s.n} develop={slow} caption={s.open ? s.name : ""} /></div>
+            : null}
+          {s.open ? (
+            <footer className="story">
+              {s.ach && <p className="ach"><span>ההישג של השנה</span><strong><bdi>{s.ach}</bdi></strong></p>}
+              <p className="tell">{s.yours ? "הבמה שלך. מה הסיפור?" : <><bdi>{s.name}</bdi>, מה הסיפור?</>}{!!s.right?.length && <em>ניחוש נכון: {names(s.right)}</em>}</p>
+            </footer>
+          ) : <Foot {...{ s, view, tv, onVote }} yours="ששש, זו שלך" />}
+        </>
+      );
+    }
+
+    case "thx": {
+      const cur = s.notes[s.notes.length - 1];
+      return (
+        <>
+          <header><h2 className="name"><bdi>{s.name}</bdi>, תודה על…</h2></header>
+          <div className="note-area">{cur ? <blockquote key={s.notes.length}><p className={cur.text.length > 70 ? "long" : ""}><bdi>{cur.text}</bdi></p><cite><bdi>{cur.from}</bdi></cite></blockquote> : <p className="hush" key="h">{s.total === 1 ? "מחכה כאן פתק אחד" : `מחכים כאן ${s.total} פתקים`}</p>}</div>
+          <footer><ul className="minis" aria-label={`${s.notes.length} מתוך ${s.total}`}>{Array.from({ length: s.total }, (_, i) => <li key={i} className={i < s.notes.length ? "on" : ""} style={{ "--tilt": `${tilt(i) * 2}deg` } as CSSProperties} />)}</ul></footer>
+        </>
+      );
+    }
+
+    case "wish": return (
+      <>
+        <header><h2>קפסולת 2027</h2>{s.of > 1 && <Count n={s.n} of={s.of} />}</header>
+        <ul className={`wishes w${s.items.length}`} key={s.n}>{s.items.map((w, i) => <li key={i} style={{ "--i": i } as CSSProperties}><p><bdi>{w.text}</bdi></p><b><bdi>{w.name}</bdi></b></li>)}</ul>
+      </>
+    );
+
+    case "count": return <Countdown key={`${view.idx}`} go={s.go} at={view.at} now={now} />;
+    case "album": return <AlbumStage id={s.id} people={s.people} tv={tv} />;
+  }
+}
+
+const Count = ({ n, of }: { n: number; of: number }) => <span className="of">{n} מתוך {of}</span>;
+const Voted = ({ s }: { s: { voted: number; voters: number } }) => <p className="voted">{s.voted === 0 ? "מצביעים מהטלפון" : s.voted >= s.voters ? "כולם הצביעו" : <>הצביעו {s.voted} מתוך {s.voters}</>}</p>;
+
+function Foot({ s, view, tv, onVote, yours }: { s: Extract<S, { k: "who" | "photo" }>; view: View; tv: boolean; onVote?: (s: number) => void; yours: string }) {
+  if (s.open) return <footer>{"right" in s && <p className="voted">{s.right?.length ? `ניחוש נכון: ${names(s.right)}` : "אף ניחוש נכון. כל הכבוד על המסתורין."}</p>}</footer>;
+  const mute = s.k === "photo" && s.yours;
+  return (
+    <footer>
+      {!tv && s.yours && <p className="shh">{yours}</p>}
+      {!tv && onVote && !mute && <Options list={s.options} vote={view.vote} onVote={onVote} />}
+      {tv && <ul className="names">{s.options.map((o) => <li key={o.s}><bdi>{o.name}</bdi></li>)}</ul>}
+      <Voted s={s} />
+    </footer>
+  );
+}
+
+const Options = ({ list, vote, onVote }: { list: Name[]; vote?: number | null; onVote: (s: number) => void }) => (
+  <div className="options">{list.map((o) => <button key={o.s} aria-pressed={vote === o.s} onClick={() => onVote(o.s)}><bdi>{o.name}</bdi></button>)}</div>
+);
+
+/** בוחר את הסידור שבו התמונות הכי גדולות: שורה, או אחת גדולה ולידה השאר */
+function arrange(ars: number[], W: number, H: number) {
+  const fw = 2, fh = 5, gap = 2.4, n = ars.length;
+  const sum = ars.reduce((a, b) => a + b, 0);
+  const hr = Math.min(H - fh, (W - n * fw - (n - 1) * gap) / sum);
+  const row = { col: false, h: ars.map(() => hr), area: hr * hr * sum };
+  if (n < 3) return row;
+  const inv = ars.slice(1).reduce((a, r) => a + 1 / r, 0), k = n - 1;
+  // גובה העמודה: w*inv + k*fh + (k-1)*gap = h + fh
+  const extra = (k - 1) * fh + (k - 1) * gap;
+  const h = Math.min(H - fh, (W - 2 * fw - gap + extra / inv) / (ars[0] + 1 / inv));
+  const w = (h - extra) / inv;
+  const area = h * h * ars[0] + w * w * inv;
+  return hr < 17 && w > 9 && area > row.area * 0.8 ? { col: true, h: [h, ...ars.slice(1).map((r) => w / r)], area } : row;
+}
+
+function Photos({ list, tv, slow, open, n, seed }: { list: Photo[]; tv: boolean; slow?: "slow"; open: boolean; n: number; seed: number }) {
+  const ars = list.map((p) => p.w / p.h);
+  const a = arrange(ars, 90, open ? 35 : 38);
+  const pol = (p: Photo, i: number) => (
+    <Polaroid key={p.id} src={img(p.id)} ar={ars[i]} caption={p.caption} n={seed + i} develop={i ? "fast" : slow} wait={i ? 0.5 + i * 0.9 : 0} style={tv ? ({ "--h": `${a.h[i]}em` } as CSSProperties) : undefined} />
+  );
+  return <div className={`ph-area ${list.length === 1 ? "one" : ""}`} data-n={n}>{pol(list[0], 0)}{a.col && tv ? <div className="ph-col">{list.slice(1).map((p, i) => pol(p, i + 1))}</div> : list.slice(1).map((p, i) => pol(p, i + 1))}</div>;
+}
+
+function useTick(ms: number) { const [, t] = useState(0); useEffect(() => { const i = setInterval(() => t((x) => x + 1), ms); return () => clearInterval(i); }, [ms]); }
+
+function Countdown({ go, at, now }: { go: boolean; at: number; now: () => number }) {
+  useTick(100);
+  const t = now();
+  const mid = new Date(at); mid.setHours(24, 0, 0, 0);
+  const toMid = mid.getTime() - t;
+  const live = !go && toMid < 3600_000;
+  const end = go ? at + 10_600 : live ? mid.getTime() : Infinity;
+  const left = Math.ceil((end - t) / 1000);
+  if (left <= 0) return <div className="newyear"><h1>2027</h1><p>שנה טובה!</p>{t - end < 14_000 && <Confetti />}</div>;
+  if (left <= 10) return <div className="count" key={left}><b>{left}</b></div>;
+  if (live) return <div className="clock"><p>עד חצות</p><b dir="ltr">{String(Math.floor(left / 60)).padStart(2, "0")}:{String(left % 60).padStart(2, "0")}</b><p className="sub">הספירה תתחיל לבד</p></div>;
+  return <div className="clock"><h1>מוכנים?</h1><p className="sub">כוס ביד, וסופרים מעשר</p></div>;
+}
+
+function AlbumStage({ id, people, tv }: { id: string; people: AlbumPerson[]; tv: boolean }) {
+  const url = typeof location === "undefined" ? "" : `${location.origin}/album/${id}`;
+  const box = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!tv || !box.current) return;
+    // גלילה איטית הלוך וחזור
+    let raf = 0, y = 0, d = 1, last = performance.now(), hold = last + 5000;
+    const step = (t: number) => {
+      const e = box.current; if (!e) return;
+      const m = e.scrollHeight - e.clientHeight;
+      if (t > hold && m > 4) { y += d * (t - last) * 0.045 * (innerHeight / 1080); if (y >= m) { y = m; d = -1; hold = t + 5000; } if (y <= 0 && d < 0) { y = 0; d = 1; hold = t + 5000; } e.scrollTop = y; }
+      last = t; raf = requestAnimationFrame(step);
+    };
+    raf = requestAnimationFrame(step);
+    return () => cancelAnimationFrame(raf);
+  }, [tv]);
+  return tv ? (
+    <div className="al-tv"><aside><h2>הפילם של 2026</h2><Qr url={url} label="קישור לאלבום" /><p>האלבום אצלכם בטלפון</p></aside><div className="al-scroll" ref={box}><Wall people={people} /></div></div>
+  ) : (
+    <div className="al-ph"><h2>הפילם של 2026</h2><a className="btn" href={`/album/${id}`}>לפתוח את האלבום</a><Wall people={people} /></div>
+  );
+}
