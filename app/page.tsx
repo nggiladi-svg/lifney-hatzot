@@ -2,7 +2,7 @@
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { local, post, setKeys } from "@/lib/client";
-import { Polaroid } from "@/components/ui";
+import { Buddy, Polaroid } from "@/components/ui";
 
 export default function Home() {
   const nav = useRouter();
@@ -27,9 +27,10 @@ export default function Home() {
   return (
     <main className="home">
       <div className="hero" aria-hidden="true">
-        <Polaroid src="/demo/sea.jpg" ar={4 / 3} n={0} develop="slow" caption="יולי" />
+        <Buddy s={3} face={4} n={0} name="יולי" />
         <Polaroid src="/demo/coffee.jpg" ar={3 / 2} n={1} develop="slow" wait={0.9} caption="כל בוקר" />
-        <Polaroid src="/demo/cat.jpg" ar={3 / 2} n={2} develop="slow" wait={1.8} caption="הבוס" />
+        <Buddy s={5} face={6} n={2} name="הדוד" />
+        <Buddy s={4} face={2} n={3} name="גם פה" />
       </div>
       <div className="home-text">
         <h1>לפני חצות</h1>

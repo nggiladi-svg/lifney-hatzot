@@ -1,10 +1,11 @@
 "use client";
 import { useEffect, useState, type CSSProperties, type ReactNode } from "react";
 import QRCode from "qrcode";
+import { Face } from "./Face";
 
-export const TINTS = ["#f23c0f", "#1d4ed8", "#0a7a4b", "#ffb800", "#d81e5b", "#0e7490", "#ff7a59", "#3f6212", "#7a2e0e", "#111827"];
+export const TINTS = ["#ff5a1f", "#4d86ff", "#ffc91a", "#ff86bd", "#1fbf75", "#5ccbff", "#f4485c", "#b9e62a", "#19bdb5", "#ffa877"];
 export const tint = (n: number) => TINTS[((n % TINTS.length) + TINTS.length) % TINTS.length];
-export const ink = (n: number) => (["#ffb800", "#ff7a59"].includes(tint(n)) ? "#15120f" : "#fff");
+export const INK = "#15120f";
 export const tilt = (n: number) => [-2.2, 1.6, -1.1, 2.4, -1.7, 1.2][((n % 6) + 6) % 6];
 
 /** פולארויד. התמונה תמיד שלמה, לאורך או לרוחב. */
@@ -15,7 +16,7 @@ export function Polaroid({ src, ar = 1, text, bg = 0, caption, n = 0, develop, c
   const [bad, setBad] = useState(0);
   return (
     <figure className={`pol ${cls}`} style={{ "--ar": ar, "--tilt": `${tilt(n)}deg`, "--wait": `${wait ?? 0}s`, ...style } as CSSProperties}>
-      <div className={`film ${develop ? `dev-${develop}` : ""} ${ready ? "go" : ""}`} style={text ? { background: tint(bg), color: ink(bg) } : undefined}>
+      <div className={`film ${develop ? `dev-${develop}` : ""} ${ready ? "go" : ""}`} style={text ? { background: tint(bg), color: INK } : undefined}>
         {src && (
           // eslint-disable-next-line @next/next/no-img-element
           <img src={bad ? `${src}?r=${bad}` : src} alt={caption || "תמונה"} draggable={false}
@@ -29,6 +30,12 @@ export function Polaroid({ src, ar = 1, text, bg = 0, caption, n = 0, develop, c
     </figure>
   );
 }
+
+/** השחקן בתור פולארויד: צבע לפי המקום, פרצוף לבחירה */
+export function Buddy({ s, face, name, dark, n = s, cls = "" }: { s: number; face: number; name?: string; dark?: boolean; n?: number; cls?: string }) {
+  return <figure className={`pol buddy ${cls}`} style={{ "--tilt": `${tilt(n)}deg`, "--i": n } as CSSProperties}><div className="film" style={{ background: dark ? INK : tint(s) }}><Face key={dark ? "d" : "f"} n={face} dark={dark} /></div>{name !== undefined && <figcaption><bdi>{name}</bdi></figcaption>}</figure>;
+}
+export const Dot = ({ s, face }: { s: number; face: number }) => <span className="dotface" style={{ background: tint(s) }}><Face n={face} /></span>;
 
 export function Qr({ url, label }: { url: string; label: string }) {
   const [svg, setSvg] = useState("");
@@ -53,7 +60,7 @@ export function Confetti() {
     if (!c || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     const x = c.getContext("2d")!;
     const W = (c.width = innerWidth), H = (c.height = innerHeight), u = Math.max(7, Math.min(W, H) / 85);
-    const colors = ["#f23c0f", "#f23c0f", "#15120f", "#ffb800", "#1d4ed8", "#f3c7b8"];
+    const colors = [...TINTS];
     const bits = Array.from({ length: Math.round(Math.min(120, W / 10 + 40)) }, () => ({
       x: Math.random() * W, y: -Math.random() * H * 1.1, v: 0.09 + Math.random() * 0.1, s: Math.random() * 6.3, w: 0.0012 + Math.random() * 0.002, c: colors[Math.floor(Math.random() * colors.length)], k: 0.7 + Math.random() * 0.8,
     }));

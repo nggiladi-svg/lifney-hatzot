@@ -3,7 +3,8 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { Fail, local, post, type Table } from "@/lib/client";
 import { usePhotos, type Item } from "@/lib/upload";
 import { LIM, type View } from "@/lib/types";
-import { Icon, tilt } from "./ui";
+import { FACES } from "./Face";
+import { Buddy, Icon, tilt } from "./ui";
 
 type D = { step: number; words: string[]; moment: string; useMoment: boolean; ach: string; wish: string; thanks: Record<string, string>; thx: boolean };
 const blank: D = { step: 0, words: ["", "", ""], moment: "", useMoment: false, ach: "", wish: "", thanks: {}, thx: false };
@@ -66,14 +67,15 @@ export function Quiz({ t, view }: { t: Table; view: View & { you: NonNullable<Vi
     go(step + 1);
   };
 
-  if (step === DONE) return <Finished {...{ d, view, photos: photos.items, unsent, go, retry: photos.retry, others }} />;
+  if (step === DONE) return <Finished {...{ t, d, view, photos: photos.items, unsent, go, retry: photos.retry, others }} />;
 
   const waiting = step === 3 && !view.locked;
   return (
-    <main className="ph-page quiz">
+    <main className={`ph-page quiz q${step}`}>
       <div className="progress" role="progressbar" aria-valuemin={1} aria-valuemax={5} aria-valuenow={step + 1}>{[0, 1, 2, 3, 4].map((i) => <i key={i} className={i <= step ? "on" : ""} />)}</div>
       <div className="q-body" key={step}>
         {step === 0 && <>
+          <FacePick t={t} view={view} />
           <h1>2026 שלי בשלוש מילים</h1>
           {[0, 1, 2].map((i) => <input key={i} className="wordin" value={d.words[i]} maxLength={LIM.word} enterKeyHint="next" placeholder={["מילה", "ועוד אחת", "ואחרונה"][i]} aria-label={`מילה ${i + 1}`} autoComplete="off"
             onChange={(e) => put({ words: d.words.map((w, j) => (j === i ? e.target.value : w)) })} onBlur={() => ans("words", d.words)}
@@ -165,7 +167,15 @@ function PhotoStep({ d, put, ph, blur }: { d: D; put: (p: Partial<D>) => void; p
   </>;
 }
 
-function Finished({ d, view, photos, unsent, go, retry, others }: { d: D; view: View; photos: Item[]; unsent: number; go: (s: number) => void; retry: (id: string) => void; others: View["players"] }) {
+function FacePick({ t, view, big }: { t: Table; view: View & { you: NonNullable<View["you"]> }; big?: boolean }) {
+  const me = view.players.find((p) => p.s === view.you.s);
+  const [face, set] = useState<number | null>(null);
+  const cur = face ?? me?.face ?? view.you.s;
+  return <button className={`facepick ${big ? "big" : ""}`} onClick={() => { const v = (cur + 1) % FACES; set(v); t.act({ type: "face", v }).catch(() => {}); }}>
+    <Buddy key={cur} s={view.you.s} face={cur} cls="show" /><span><b>{big ? "זה הפרצוף שלך הערב" : "הפרצוף שלך הערב"}</b><em>לא מחמיא? להחליף</em></span></button>;
+}
+
+function Finished({ t, d, view, photos, unsent, go, retry, others }: { t: Table; d: D; view: View & { you: NonNullable<View["you"]> }; photos: Item[]; unsent: number; go: (s: number) => void; retry: (id: string) => void; others: View["players"] }) {
   const up = photos.filter((p) => p.state === "up" || p.state === "prep").length, bad = photos.filter((p) => p.state === "err" || p.state === "lost");
   const rows: [string, string][] = [
     ["שלוש מילים", d.words.filter(Boolean).join(", ")],
@@ -174,6 +184,7 @@ function Finished({ d, view, photos, unsent, go, retry, others }: { d: D; view: 
   ];
   return (
     <main className="ph-page quiz fin">
+      <FacePick t={t} view={view} big />
       <h1>זהו, הכול אצלנו</h1>
       <p className={`status ${bad.length ? "bad" : up || unsent ? "" : "good"}`} role="status">{bad.length ? "יש תמונה שלא עלתה" : up ? `עוד ${up === 1 ? "תמונה אחת" : `${up} תמונות`} בדרך. לא לסגור את הדף.` : unsent ? "שומרים…" : <><Icon n="check" />נשמר. אפשר להניח את הטלפון עד שמתחילים.</>}</p>
       {bad.map((p) => <button key={p.id} className="btn" onClick={() => (p.state === "err" ? retry(p.id) : go(1))}>{p.state === "err" ? "לנסות שוב" : "לבחור שוב"}</button>)}

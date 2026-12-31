@@ -26,6 +26,11 @@ export const POST = route<P>(async (r, { code }) => {
       await s.write([[k.a(p, q), answerOf[q](a.v)]], k.ver);
       return { ok: true };
     }
+    case "face": {
+      const p = player();
+      await s.write([[k.p(p), { ...me.player!, face: slot(a.v, 10) }]], k.ver);
+      return { ok: true };
+    }
     case "thanks": {
       const p = player(); quiz();
       if (!st.locked) throw new ApiError(409, "עוד רגע, מחכים לכולם");

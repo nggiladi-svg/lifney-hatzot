@@ -1,10 +1,11 @@
 import { randomBytes, randomInt } from "node:crypto";
 import { ApiError, store } from "./store";
 import type { FileRef } from "./photos";
+import { FATES } from "./funny";
 import { AlbumPerson, Draft, LIM, MAX, Name, Own, Photo, POLLS, Pub, Round, Stage, State, Step, View } from "./types";
 
 export type Meta = { host: string; album: string; demo: boolean; at: number };
-export type Player = { name: string; tok: string; ok: boolean; bot?: boolean };
+export type Player = { name: string; tok: string; ok: boolean; bot?: boolean; face?: number };
 export type Screen = { tok: string; ok: boolean };
 export type Creds = { p?: string; h?: string; s?: string };
 
@@ -133,6 +134,10 @@ export function buildScript(b: Base, f: Full): Step[] {
     for (let n = 0; n <= from.length; n++) out.push({ k: "thx", g: `t${s}`, r: "thx", s, from, n });
   });
 
+  const fa = shuffle(act), pool = shuffle(FATES.map((_, i) => i));
+  cheers("fate");
+  fa.forEach((s, i) => out.push({ k: "fate", g: `d${s}`, r: "fate", s, f: pool[i], n: i + 1, of: fa.length }));
+
   const wi = shuffle(act.filter((s) => f.ans[s].wish));
   if (wi.length) cheers("wish");
   const pages = Math.ceil(wi.length / 4);
@@ -148,8 +153,9 @@ export function albumPeople(b: Base, f: Full): AlbumPerson[] {
   return SLOTS.filter((s) => b.players[s]?.ok).map((s) => {
     const a = f.ans[s];
     const photos = photosOf(f, s);
+    const fate = b.st.script.find((x) => x.k === "fate" && x.s === s);
     return {
-      name: b.players[s]!.name, tint: s, words: a.words, moment: a.moment, photos, ach: a.ach, wish: a.wish,
+      name: b.players[s]!.name, tint: s, face: b.players[s]!.face ?? s, fate: fate?.k === "fate" ? FATES[fate.f] : undefined, words: a.words, moment: a.moment, photos, ach: a.ach, wish: a.wish,
       thanks: SLOTS.flatMap((o) => (f.thx[o][s] && b.players[o]?.ok ? [{ from: b.players[o]!.name, text: f.thx[o][s]! }] : [])),
     };
   }).filter((p) => p.photos.length || p.words || p.moment || p.ach || p.wish || p.thanks.length);
@@ -181,7 +187,7 @@ export async function view(code: string, b: Base, c: Creds): Promise<View> {
   const inside = me.host || !!me.player?.ok || !!me.screen?.ok;
 
   const players: Pub[] = act.map((s) => ({
-    s, name: nm(s), on: online(b, s, now), bot: !!b.players[s]!.bot, done: !!f.ans[s].done,
+    s, name: nm(s), on: online(b, s, now), bot: !!b.players[s]!.bot, face: b.players[s]!.face ?? s, done: !!f.ans[s].done,
     uploading: (f.ans[s].photos ?? []).filter((p) => !f.files.has(p.id)).length,
   }));
 
@@ -200,7 +206,7 @@ export async function view(code: string, b: Base, c: Creds): Promise<View> {
       case "cheers": stage = { k: "cheers", r: cur.r }; break;
       case "who":
         stage = { k: "who", n: cur.n, of: cur.of, open: cur.open, words: f.ans[cur.s].words ?? [], options: all, voted, voters, yours: me.slot === cur.s,
-          ...(cur.open && { name: nm(cur.s), right: right(cur.s) }) };
+          ...(cur.open && { s: cur.s, name: nm(cur.s), right: right(cur.s) }) };
         break;
       case "poll": {
         const tally: Record<number, number> = {};
@@ -215,14 +221,15 @@ export async function view(code: string, b: Base, c: Creds): Promise<View> {
         stage = { k: "photo", n: cur.n, of: cur.of, open: cur.open, solo: !!cur.solo, options: all.filter((o) => o.s !== me.slot), voted, voters, yours, tint: cur.n,
           photo: first && { ...first, caption: cur.open ? first.caption : "" },
           moment: first ? undefined : f.ans[cur.s].moment,
-          ...(cur.open && { name: nm(cur.s), more: ph.filter((p) => p !== first), ach: f.ans[cur.s].ach, right: right(cur.s) }) };
+          ...(cur.open && { s: cur.s, name: nm(cur.s), more: ph.filter((p) => p !== first), ach: f.ans[cur.s].ach, right: right(cur.s) }) };
         break;
       }
       case "thx":
-        stage = { k: "thx", name: nm(cur.s), total: cur.from.length, yours: me.slot === cur.s,
+        stage = { k: "thx", s: cur.s, name: nm(cur.s), total: cur.from.length, yours: me.slot === cur.s,
           notes: cur.from.slice(0, cur.n).flatMap((o) => (f.thx[o][cur.s] ? [{ from: nm(o), text: f.thx[o][cur.s]! }] : [])) };
         break;
-      case "wish": stage = { k: "wish", n: cur.n, of: cur.of, items: cur.s.flatMap((s) => (f.ans[s].wish ? [{ name: nm(s), text: f.ans[s].wish! }] : [])) }; break;
+      case "fate": stage = { k: "fate", s: cur.s, name: nm(cur.s), text: FATES[cur.f], n: cur.n, of: cur.of, yours: me.slot === cur.s }; break;
+      case "wish": stage = { k: "wish", n: cur.n, of: cur.of, items: cur.s.flatMap((s) => (f.ans[s].wish ? [{ s, name: nm(s), text: f.ans[s].wish! }] : [])) }; break;
       case "count": stage = { k: "count", go: cur.go }; break;
       case "album": stage = { k: "album", id: b.meta.album, people: albumPeople(b, f) }; break;
     }

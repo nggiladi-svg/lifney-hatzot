@@ -1,9 +1,10 @@
 "use client";
-import { use, useEffect, useRef, useState, type CSSProperties } from "react";
+import { use, useEffect, useRef, useState } from "react";
 import { getKeys, post, setKeys, useAwake, useSound, useTable } from "@/lib/client";
 import { HostBar, hostLink, Pending, useHost } from "@/components/Host";
 import { Stage } from "@/components/Stage";
-import { Icon, Qr, tilt } from "@/components/ui";
+import { Buddy, Icon, Qr } from "@/components/ui";
+import { quip } from "@/lib/funny";
 import type { View } from "@/lib/types";
 
 export default function Page({ params }: { params: Promise<{ code: string }> }) {
@@ -67,6 +68,8 @@ function Tv({ code }: { code: string }) {
 
 function Lobby({ view, h }: { view: View; h: ReturnType<typeof useHost> }) {
   const [remote, setRemote] = useState(false);
+  const [q, setQ] = useState(0);
+  useEffect(() => { const i = setInterval(() => setQ((x) => x + 1), 9000); return () => clearInterval(i); }, []);
   const url = `${location.origin}/t/${view.code}`;
   const n = view.players.length, done = view.players.filter((p) => p.done).length;
   return (
@@ -80,10 +83,11 @@ function Lobby({ view, h }: { view: View; h: ReturnType<typeof useHost> }) {
       <div className="lb-people">
         <h2>{n === 0 ? "מי ראשון?" : !view.locked ? "מי כאן?" : done === n ? "כולם מוכנים" : `סיימו ${done} מתוך ${n}`}</h2>
         <ul className={n > 6 ? "many" : ""}>{view.players.map((p) => (
-          <li key={p.s} className={`pol seat ${p.done ? "done" : ""} ${p.on ? "" : "off"}`} style={{ "--tilt": `${tilt(p.s)}deg` } as CSSProperties}><div className="film" /><figcaption><bdi>{p.name}</bdi></figcaption>
+          <li key={p.s} className={`seat ${p.done ? "done" : ""} ${p.on ? "" : "off"}`}><Buddy s={p.s} face={p.face} name={p.name} dark={!p.done} cls={p.done ? "show" : ""} />
             {view.host && <button className="icon" aria-label={`להוציא את ${p.name}`} onClick={() => { if (confirm(`להוציא את ${p.name} מהשולחן? התשובות יימחקו.`)) h.run({ type: "kick", s: p.s }); }}><Icon n="x" /></button>}</li>
         ))}</ul>
         {n > 0 && <p className="lb-hint">{view.locked ? "שאלת התודות פתוחה בטלפונים" : "אפשר כבר להתחיל את השאלון בטלפון"}</p>}
+        {n > 1 && <p className="quip" key={q}>{quip("lobby", q)}</p>}
         {view.host && <div className="lb-ctl">
           <Pending view={view} h={h} />
           {h.err && <p className="err">{h.err}</p>}

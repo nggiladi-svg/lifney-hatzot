@@ -7,7 +7,7 @@ const heroShot = Promise.all([tv, ph].map(async (p, i) => { await p.waitForTimeo
 await tv.waitForSelector(".seat.done"); await tv.waitForTimeout(1800); await tv.screenshot({ path: `${O}/d-lobby.png` });
 await tv.click("text=לשלוט מהטלפון"); await tv.waitForTimeout(300); await tv.screenshot({ path: `${O}/d-remote.png` }); await tv.click("text=סגירה");
 await ph.fill(".namein", "נועה"); await ph.click("text=לשולחן"); await ph.waitForSelector(".panel"); await ph.waitForTimeout(700); await ph.screenshot({ path: `${O}/d-host.png` });
-await Promise.all([tv.click("text=מתחילים"), ph.click("text=מתחילים")]); await Promise.all([tv, ph].map((p) => p.waitForSelector(".s-who")));
+await Promise.all([tv.click("button:text-is(\"מתחילים\")"), ph.click("button:text-is(\"מתחילים\")")]); await Promise.all([tv, ph].map((p) => p.waitForSelector(".s-who")));
 let got = {}, album = false;
 const drive = async (p, tag) => { for (let i = 0; i < 90; i++) { const c = await p.locator(".stage").getAttribute("class"); const m = await p.locator(".stage .moment").count(); const k = m ? "moment" : c.includes("s-photo open") || (c.includes("s-photo") && c.includes("open")) ? "photo" : c.includes("s-thx") && await p.locator("blockquote").count() ? "thx" : c.includes("s-wish") ? "wish" : c.includes("s-poll") && !c.includes("open") ? "poll" : "";
   if (k && !got[tag + k]) { got[tag + k] = 1; await p.waitForTimeout(k === "poll" ? 6500 : k === "moment" ? 1000 : 4000); await p.screenshot({ path: `${O}/d-${tag}-${k}.png` }); }

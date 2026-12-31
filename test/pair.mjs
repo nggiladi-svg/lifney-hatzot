@@ -8,7 +8,7 @@ await h.goto(B); await h.waitForTimeout(500); await h.click("text=חזרה גנ�
 await h.fill(".namein", "נועה"); await h.click("text=לשולחן"); await h.waitForSelector(".panel");
 await tv.goto(B + "/tv"); await tv.fill(".codein", c); await tv.click("text=לחבר"); await tv.waitForSelector("text=עוד לחיצה אחת"); ok(!(await tv.content()).includes("תמר"), "טלוויזיה לא מאושרת לא רואה כלום");
 await h.click("text=לאשר"); await tv.waitForSelector(".seat"); ok(true, "אחרי אישור היא מחוברת");
-await h.click("text=מתחילים"); await h.waitForSelector(".s-who");
+await h.click("button:text-is(\"מתחילים\")"); await h.waitForSelector(".s-who");
 await late.goto(`${B}/t/${c}`); await late.fill(".namein", "יעל"); await late.click("text=לשולחן"); await late.waitForSelector("text=עוד רגע בפנים"); await h.click(".pending >> text=לאשר"); await late.waitForSelector(".stage"); ok(true, "מצטרפת מאוחרת נכנסת באישור");
 const key = JSON.parse(await h.evaluate((c) => localStorage.getItem("lh:" + c), c)).h, H = { "x-h": key };
 for (let i = 0; i < 30; i++) { const v = await (await fetch(`${B}/api/t/${c}`, { headers: H })).json(); if (v.stage.k === "count") break; await fetch(`${B}/api/t/${c}/act`, { method: "POST", headers: H, body: JSON.stringify({ type: "go", to: v.stage.k === "cheers" ? "next" : "round", run: v.run, idx: v.idx }) }); }

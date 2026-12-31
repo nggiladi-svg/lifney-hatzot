@@ -2,7 +2,7 @@
 import { useEffect, useRef, useState } from "react";
 import { getKeys, type Table } from "@/lib/client";
 import type { View } from "@/lib/types";
-import { Icon, Qr } from "./ui";
+import { Dot, Icon, Qr } from "./ui";
 
 export function useHost(t: Table) {
   const [busy, setBusy] = useState(false);
@@ -48,7 +48,7 @@ export function HostBar({ view, h }: { view: View; h: H }) {
 
 export function Roster({ view, h, edit }: { view: View; h?: H; edit?: boolean }) {
   return <ul className="roster">{view.players.map((p) => (
-    <li key={p.s} className={`${p.done ? "done" : ""} ${p.on ? "" : "off"}`}><strong><bdi>{p.name}</bdi></strong>
+    <li key={p.s} className={`${p.done ? "done" : ""} ${p.on ? "" : "off"}`}><Dot s={p.s} face={p.face} /><strong><bdi>{p.name}</bdi></strong>
       <span>{!p.on && !p.done ? "לא על הקו" : p.uploading ? "תמונות בדרך" : p.done ? "סיימנו" : "באמצע"}</span>
       {edit && h && <button className="icon" aria-label={`להוציא את ${p.name}`} onClick={() => { if (confirm(`להוציא את ${p.name} מהשולחן? התשובות יימחקו.`)) h.run({ type: "kick", s: p.s }); }}><Icon n="x" /></button>}</li>
   ))}</ul>;

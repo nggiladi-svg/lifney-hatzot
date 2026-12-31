@@ -43,13 +43,13 @@ await Promise.all([act({ type: "answer", q: "ach", v: "א" }, K[3]), act({ type:
 v = await Promise.all([get(K[3]), get(K[4])]); ok(v[0].own.ach === "א" && v[0].own.wish === "ב" && v[1].own.ach === "ג" && v[0].own.thanks[0] === "ד" && v[1].own.thanks[0] === "ה", "חמש שליחות באותו רגע, הכול נשמר");
 await ph[0].waitForTimeout(1500); await ph[0].screenshot({ path: `${OUT}/p-done.png` });
 await ph[5].context().close(); lap("איתן עזב באמצע"); const live = ph.slice(0, 5);
-await tv.click("text=מתחילים"); await tv.waitForSelector(".s-who");
+await tv.click("button:text-is(\"מתחילים\")"); await tv.waitForSelector(".s-who");
 const me0 = await get(K[0]); ok(!JSON.stringify(me0).includes("ללמוד לשחות") && !me0.stage.name, "תשובות שלא נחשפו לא נשלחות לטלפון");
 ok((await act({ type: "go", to: "next", run: 1, idx: 0 }, K[1])).status === 403, "רק המארח מקדם");
 await Promise.all([1, 2].map(() => act({ type: "go", to: "next", run: 1, idx: 0 }, { "x-h": H }))); v = await get({ "x-h": H }); ok(v.idx === 1, "לחיצה כפולה מקדמת צעד אחד");
 await act({ type: "go", to: "back", run: 1, idx: 1 }, { "x-h": H });
 const seen = new Set(); let voteOk = true, shot = 0;
-for (let n = 0; n < 120; n++) {
+for (let n = 0; n < 160; n++) {
   v = await get({ "x-h": H }); const s = v.stage, open = s.open ?? (s.k === "thx" ? s.notes.length > 0 : s.go), key = `${s.k}${open ? "-open" : ""}`;
   if (s.k === "album") break;
   const votable = ["who", "poll", "photo"].includes(s.k) && !s.open;

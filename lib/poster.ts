@@ -1,6 +1,6 @@
 "use client";
 import type { Album } from "./types";
-import { ink, tilt, tint } from "@/components/ui";
+import { INK, tilt, tint } from "@/components/ui";
 
 const F = '"Heebo Variable", sans-serif';
 /** מצייר את האלבום כתמונה אחת לאורך */
@@ -27,9 +27,9 @@ export async function download(al: Album) {
     };
     text("הפילם של 2026", 104, 900, "#15120f"); y += 30;
     for (const p of al.people) {
-      y += 30; if (draw) { x.fillStyle = "#f23c0f"; x.fillRect(M, y - 60, IN, 8); } y += 60;
-      text(p.name, 76, 900, "#15120f");
-      if (p.words) text(p.words.join(" · "), 40, 800, "#f23c0f");
+      y += 30; if (draw) { x.fillStyle = tint(p.tint); x.fillRect(0, y - 60, W, 150); } y += 50;
+      text(p.name, 76, 900, "#15120f"); y += 24;
+      if (p.words) text(p.words.join(" · "), 40, 800, "#15120f");
       y += 6;
       const ph = p.photos.filter((q) => pics.has(q.id));
       if (ph.length) {
@@ -41,7 +41,7 @@ export async function download(al: Album) {
       } else if (p.moment) {
         const w = 560, h = 470, m = p.moment;
         pol(W / 2, y, w, h, p.tint, "", () => {
-          x.fillStyle = tint(p.tint); x.fillRect(0, 0, w, h); x.fillStyle = ink(p.tint); x.font = `900 46px ${F}`; x.textAlign = "center";
+          x.fillStyle = tint(p.tint); x.fillRect(0, 0, w, h); x.fillStyle = INK; x.font = `900 46px ${F}`; x.textAlign = "center";
           const ls = wrap(m, w - 70); ls.forEach((l, i) => x.fillText(l, w / 2, h / 2 + 16 + (i - (ls.length - 1) / 2) * 58));
         });
         y += h + 170;
@@ -49,6 +49,7 @@ export async function download(al: Album) {
       const pair = (k: string, v: string) => { text(k, 26, 500, "#6b645d"); y += 6; text(v, 40, 800, "#15120f"); y += 18; };
       if (p.ach) pair("ההישג של 2026", p.ach);
       if (p.wish) pair("שיקרה ב-2027", p.wish);
+      if (p.fate) pair("התחזית הרשמית", p.fate);
       if (p.thanks.length) { text("תודה על", 26, 500, "#6b645d"); y += 6; for (const t of p.thanks) { text(`${t.text} (${t.from})`, 32, 500, "#15120f"); y += 6; } }
       y += 20;
     }
