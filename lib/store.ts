@@ -63,8 +63,11 @@ const g = globalThis as unknown as { __store?: Store };
 
 export function store(): Store {
   if (g.__store) return g.__store;
-  const url = process.env.KV_REST_API_URL || process.env.UPSTASH_REDIS_REST_URL;
-  const token = process.env.KV_REST_API_TOKEN || process.env.UPSTASH_REDIS_REST_TOKEN;
+  // Vercel מאפשר לתת קידומת לשמות, אז מחפשים לפי הסיומת
+  const env = Object.keys(process.env).sort((x, y) => x.length - y.length);
+  const key = env.find((k) => /(KV_REST_API|REDIS_REST)_URL$/.test(k) && process.env[k]);
+  const url = key && process.env[key];
+  const token = key && process.env[key.replace(/_URL$/, "_TOKEN")];
   if (url && token) return (g.__store = new Upstash(new Redis({ url, token, automaticDeserialization: false, enableTelemetry: false })));
   if (process.env.VERCEL) throw new ApiError(503, "עוד לא חובר מסד נתונים. ב-Vercel: Storage, ואז Upstash Redis.");
   return (g.__store = new Memory());
