@@ -28,7 +28,7 @@ export const POST = route<P>(async (r, { code }) => {
     }
     case "face": {
       const p = player();
-      await s.write([[k.p(p), { ...me.player!, face: slot(a.v, 10) }]], k.ver);
+      await s.write([[k.p(p), { ...me.player!, face: slot(a.v, 12) }]], k.ver);
       return { ok: true };
     }
     case "thanks": {
@@ -103,7 +103,7 @@ export const POST = route<P>(async (r, { code }) => {
       const others = [...Array(MAX).keys()];
       await s.write([
         [k.p(i), null], [k.seen(i), null],
-        ...["words", "moment", "photos", "ach", "wish", "done"].map((q) => [k.a(i, q), null] as [string, null]),
+        ...["words", "moment", "photos", "ach", "song", "wish", "done"].map((q) => [k.a(i, q), null] as [string, null]),
         ...others.flatMap((o) => [[k.thx(o, i), null], [k.thx(i, o), null]] as [string, null][]),
         ...ids.map((id) => [fileKey(id), null] as [string, null]),
       ], k.ver);

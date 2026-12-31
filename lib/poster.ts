@@ -1,4 +1,5 @@
 "use client";
+import { SONG_OF } from "./types";
 import type { Album } from "./types";
 import { INK, tilt, tint } from "@/components/ui";
 
@@ -21,15 +22,15 @@ export async function download(al: Album) {
       x.save(); x.translate(cx, top + ph / 2); x.rotate((tilt(n) * Math.PI) / 180 * 0.8); x.translate(-pw / 2, -ph / 2);
       x.shadowColor = "rgba(21,18,15,.2)"; x.shadowBlur = 26; x.shadowOffsetY = 10; x.fillStyle = "#fff"; x.fillRect(0, 0, pw, ph);
       x.shadowColor = "transparent"; x.translate(16, 16); paint();
-      let s = 32; x.textAlign = "center"; x.fillStyle = "#15120f";
+      let s = 32; x.textAlign = "center"; x.fillStyle = "#2b2622";
       do { x.font = `800 ${s}px ${F}`; s -= 2; } while (x.measureText(cap).width > w && s > 14);
       x.fillText(cap, w / 2, h + 48); x.restore();
     };
-    text("הפילם של 2026", 104, 900, "#15120f"); y += 30;
+    text("הפילם של 2026", 104, 900, "#2b2622"); y += 30;
     for (const p of al.people) {
       y += 30; if (draw) { x.fillStyle = tint(p.tint); x.fillRect(0, y - 60, W, 150); } y += 50;
-      text(p.name, 76, 900, "#15120f"); y += 24;
-      if (p.words) text(p.words.join(" · "), 40, 800, "#15120f");
+      text(p.name, 76, 900, "#2b2622"); y += 24;
+      if (p.words) text(p.words.join(" · "), 40, 800, "#2b2622");
       y += 6;
       const ph = p.photos.filter((q) => pics.has(q.id));
       if (ph.length) {
@@ -46,11 +47,12 @@ export async function download(al: Album) {
         });
         y += h + 170;
       } else y += 30;
-      const pair = (k: string, v: string) => { text(k, 26, 500, "#6b645d"); y += 6; text(v, 40, 800, "#15120f"); y += 18; };
+      const pair = (k: string, v: string) => { text(k, 26, 500, "#6b645d"); y += 6; text(v, 40, 800, "#2b2622"); y += 18; };
       if (p.ach) pair("ההישג של 2026", p.ach);
+      if (p.song) pair(SONG_OF[p.song.k], p.song.t);
       if (p.wish) pair("שיקרה ב-2027", p.wish);
       if (p.fate) pair("התחזית הרשמית", p.fate);
-      if (p.thanks.length) { text("תודה על", 26, 500, "#6b645d"); y += 6; for (const t of p.thanks) { text(`${t.text} (${t.from})`, 32, 500, "#15120f"); y += 6; } }
+      if (p.thanks.length) { text("תודה על", 26, 500, "#6b645d"); y += 6; for (const t of p.thanks) { text(`${t.text} (${t.from})`, 32, 500, "#2b2622"); y += 6; } }
       y += 20;
     }
     return y + 40;

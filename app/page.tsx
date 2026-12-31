@@ -27,10 +27,10 @@ export default function Home() {
   return (
     <main className="home">
       <div className="hero" aria-hidden="true">
-        <Buddy s={3} face={4} n={0} name="יולי" />
+        <Buddy s={3} face={8} n={0} name="יולי" />
         <Polaroid src="/demo/coffee.jpg" ar={3 / 2} n={1} develop="slow" wait={0.9} caption="כל בוקר" />
-        <Buddy s={5} face={6} n={2} name="הדוד" />
-        <Buddy s={4} face={2} n={3} name="גם פה" />
+        <Buddy s={5} face={11} n={2} name="הדוד" />
+        <Buddy s={4} face={5} n={3} name="גם פה" />
       </div>
       <div className="home-text">
         <h1>לפני חצות</h1>

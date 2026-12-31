@@ -2,7 +2,7 @@ import { randomBytes, randomInt } from "node:crypto";
 import { ApiError, store } from "./store";
 import type { FileRef } from "./photos";
 import { FATES } from "./funny";
-import { AlbumPerson, Draft, LIM, MAX, Name, Own, Photo, POLLS, Pub, Round, Stage, State, Step, View } from "./types";
+import { AlbumPerson, Draft, LIM, MAX, Name, Own, Photo, POLLS, Pub, Round, Song, SONGS, Stage, State, Step, View } from "./types";
 
 export type Meta = { host: string; album: string; demo: boolean; at: number };
 export type Player = { name: string; tok: string; ok: boolean; bot?: boolean; face?: number };
@@ -27,7 +27,7 @@ export const token = (n = 24) => randomBytes(n).toString("base64url");
 export const ID_RE = /^[A-Za-z0-9_-]{22,40}$/;
 
 const parse = <T,>(s: string | null | undefined): T | null => (s ? (JSON.parse(s) as T) : null);
-const QS = ["words", "moment", "photos", "ach", "wish", "done"] as const;
+const QS = ["words", "moment", "photos", "ach", "song", "wish", "done"] as const;
 
 /** ניקוי טקסט: בלי תווי בקרה ובלי תווי כיוון נסתרים, עם אורך מוגבל */
 export function clean(v: unknown, max: number): string {
@@ -36,7 +36,7 @@ export function clean(v: unknown, max: number): string {
   return [...t].slice(0, max).join("");
 }
 
-type Ans = { words?: string[]; moment?: string; photos?: Draft[]; ach?: string; wish?: string; done?: boolean };
+type Ans = { words?: string[]; moment?: string; photos?: Draft[]; ach?: string; song?: Song; wish?: string; done?: boolean };
 type Base = { ver: string; meta: Meta; st: State; players: (Player | null)[]; screens: (Screen | null)[]; seen: number[] };
 type Full = { ans: Ans[]; thx: (string | null)[][]; files: Map<string, FileRef>; votes: (number | null)[] };
 
@@ -127,6 +127,10 @@ export function buildScript(b: Base, f: Full): Step[] {
     for (const open of solo ? [true] : [false, true]) out.push({ k: "photo", g: `f${s}`, r: "photo", s, n: i + 1, of: ph.length, open, id, solo });
   });
 
+  const so = shuffle(act.filter((s) => f.ans[s].song));
+  if (so.length) cheers("song");
+  so.forEach((s, i) => { for (const open of [false, true]) out.push({ k: "song", g: `m${s}`, r: "song", s, n: i + 1, of: so.length, open }); });
+
   const tx = shuffle(act.filter((s) => act.some((o) => f.thx[o][s])));
   if (tx.length) cheers("thx");
   tx.forEach((s) => {
@@ -155,10 +159,10 @@ export function albumPeople(b: Base, f: Full): AlbumPerson[] {
     const photos = photosOf(f, s);
     const fate = b.st.script.find((x) => x.k === "fate" && x.s === s);
     return {
-      name: b.players[s]!.name, tint: s, face: b.players[s]!.face ?? s, fate: fate?.k === "fate" ? FATES[fate.f] : undefined, words: a.words, moment: a.moment, photos, ach: a.ach, wish: a.wish,
+      name: b.players[s]!.name, tint: s, face: b.players[s]!.face ?? s, fate: fate?.k === "fate" ? FATES[fate.f] : undefined, words: a.words, moment: a.moment, photos, ach: a.ach, song: a.song, wish: a.wish,
       thanks: SLOTS.flatMap((o) => (f.thx[o][s] && b.players[o]?.ok ? [{ from: b.players[o]!.name, text: f.thx[o][s]! }] : [])),
     };
-  }).filter((p) => p.photos.length || p.words || p.moment || p.ach || p.wish || p.thanks.length);
+  }).filter((p) => p.photos.length || p.words || p.moment || p.ach || p.song || p.wish || p.thanks.length);
 }
 
 /** בחזרה הגנרלית השחקנים המדומים מצביעים לבד, אחד אחרי השני */
@@ -206,6 +210,10 @@ export async function view(code: string, b: Base, c: Creds): Promise<View> {
       case "cheers": stage = { k: "cheers", r: cur.r }; break;
       case "who":
         stage = { k: "who", n: cur.n, of: cur.of, open: cur.open, words: f.ans[cur.s].words ?? [], options: all, voted, voters, yours: me.slot === cur.s,
+          ...(cur.open && { s: cur.s, name: nm(cur.s), right: right(cur.s) }) };
+        break;
+      case "song":
+        if (f.ans[cur.s].song) stage = { k: "song", n: cur.n, of: cur.of, open: cur.open, song: f.ans[cur.s].song!, options: all, voted, voters, yours: me.slot === cur.s,
           ...(cur.open && { s: cur.s, name: nm(cur.s), right: right(cur.s) }) };
         break;
       case "poll": {
@@ -261,6 +269,10 @@ export const answerOf: Record<string, (v: unknown) => unknown> = {
   words: (v) => { const w = Array.isArray(v) ? v.slice(0, 3).map((x) => clean(x, LIM.word)).filter(Boolean) : []; return w.length ? w : null; },
   moment: (v) => clean(v, LIM.moment) || null,
   ach: (v) => clean(v, LIM.ach) || null,
+  song: (v) => {
+    const x = (v ?? {}) as { k?: unknown; t?: unknown }, t = clean(x.t, LIM.song), k = Number(x.k);
+    return t ? { k: Number.isInteger(k) && SONGS[k] ? k : 0, t } : null;
+  },
   wish: (v) => clean(v, LIM.wish) || null,
   done: (v) => (v ? true : null),
 };

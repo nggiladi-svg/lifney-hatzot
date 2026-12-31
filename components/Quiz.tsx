@@ -2,17 +2,17 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Fail, local, post, type Table } from "@/lib/client";
 import { usePhotos, type Item } from "@/lib/upload";
-import { LIM, type View } from "@/lib/types";
-import { FACES } from "./Face";
+import { LIM, SONGS, type View } from "@/lib/types";
+import { Face, FACES } from "./Face";
 import { Buddy, Icon, tilt } from "./ui";
 
-type D = { step: number; words: string[]; moment: string; useMoment: boolean; ach: string; wish: string; thanks: Record<string, string>; thx: boolean };
-const blank: D = { step: 0, words: ["", "", ""], moment: "", useMoment: false, ach: "", wish: "", thanks: {}, thx: false };
-const DONE = 5;
+type D = { step: number; words: string[]; moment: string; useMoment: boolean; ach: string; song: string; songK: number; wish: string; thanks: Record<string, string>; thx: boolean };
+const blank: D = { step: 0, words: ["", "", ""], moment: "", useMoment: false, ach: "", song: "", songK: 0, wish: "", thanks: {}, thx: false };
+const THX = 4, WISH = 5, DONE = 6;
 
 export function Quiz({ t, view }: { t: Table; view: View & { you: NonNullable<View["you"]> } }) {
   const code = view.code, own = view.own;
-  const key = `lh:draft:${code}:${view.you.s}`;
+  const key = `lh:draft2:${code}:${view.you.s}`;
   const photos = usePhotos(code, own);
   const [d, setD] = useState<D | null>(null);
   const box = useRef(new Map<string, Record<string, unknown>>());
@@ -23,7 +23,7 @@ export function Quiz({ t, view }: { t: Table; view: View & { you: NonNullable<Vi
     if (d || !own) return;
     let s: Partial<D> = {};
     try { s = JSON.parse(local.get(key) ?? "{}"); } catch { /* */ }
-    setD({ ...blank, words: [0, 1, 2].map((i) => own.words?.[i] ?? ""), moment: own.moment ?? "", useMoment: !!own.moment, ach: own.ach ?? "", wish: own.wish ?? "", thanks: own.thanks, step: own.done ? DONE : 0, thx: own.done, ...s });
+    setD({ ...blank, words: [0, 1, 2].map((i) => own.words?.[i] ?? ""), moment: own.moment ?? "", useMoment: !!own.moment, ach: own.ach ?? "", song: own.song?.t ?? "", songK: own.song?.k ?? 0, wish: own.wish ?? "", thanks: own.thanks, step: own.done ? DONE : 0, thx: own.done, ...s });
   }, [own, d, key]);
 
   const put = useCallback((p: Partial<D>) => setD((x) => { const n = { ...x!, ...p }; local.set(key, JSON.stringify(n)); return n; }), [key]);
@@ -56,23 +56,24 @@ export function Quiz({ t, view }: { t: Table; view: View & { you: NonNullable<Vi
     if (step === 0) ans("words", d.words);
     if (step === 1) ans("moment", d.useMoment ? d.moment : "");
     if (step === 2) ans("ach", d.ach);
-    if (step === 3 && view.locked) others.forEach((o) => { const v = d.thanks[o.s]; if (v !== undefined && v !== (own?.thanks[o.s] ?? "")) thank(o.s, v); });
-    if (step === 4) ans("wish", d.wish);
+    if (step === 3) ans("song", { k: d.songK, t: d.song });
+    if (step === THX && view.locked) others.forEach((o) => { const v = d.thanks[o.s]; if (v !== undefined && v !== (own?.thanks[o.s] ?? "")) thank(o.s, v); });
+    if (step === WISH) ans("wish", d.wish);
   };
   const next = () => {
     saveStep();
-    if (step === 3) { put({ thx: true }); return d.wish || own?.done ? finish() : go(4); }
-    if (step === 4) return d.thx ? finish() : go(3);
+    if (step === THX) { put({ thx: true }); return d.wish || own?.done ? finish() : go(WISH); }
+    if (step === WISH) return d.thx ? finish() : go(THX);
     if (own?.done) return go(DONE);
     go(step + 1);
   };
 
   if (step === DONE) return <Finished {...{ t, d, view, photos: photos.items, unsent, go, retry: photos.retry, others }} />;
 
-  const waiting = step === 3 && !view.locked;
+  const waiting = step === THX && !view.locked;
   return (
     <main className={`ph-page quiz q${step}`}>
-      <div className="progress" role="progressbar" aria-valuemin={1} aria-valuemax={5} aria-valuenow={step + 1}>{[0, 1, 2, 3, 4].map((i) => <i key={i} className={i <= step ? "on" : ""} />)}</div>
+      <div className="progress" role="progressbar" aria-valuemin={1} aria-valuemax={6} aria-valuenow={step + 1}>{[0, 1, 2, 3, 4, 5].map((i) => <i key={i} className={i <= step ? "on" : ""} />)}</div>
       <div className="q-body" key={step}>
         {step === 0 && <>
           <FacePick t={t} view={view} />
@@ -88,32 +89,38 @@ export function Quiz({ t, view }: { t: Table; view: View & { you: NonNullable<Vi
           <p className="lead">גדול או קטן. גם מגירה שסודרה נחשבת.</p>
           <Area v={d.ach} max={LIM.ach} label="ההישג שלי השנה" set={(ach) => put({ ach })} blur={() => ans("ach", d.ach)} />
         </>}
+        {step === 3 && <>
+          <h1>השיר שלי ל-2026</h1>
+          <div className="chips" role="radiogroup" aria-label="איזה שיר">{SONGS.map((x, i) => <button key={x} role="radio" aria-checked={d.songK === i} onClick={() => { put({ songK: i }); if (d.song.trim()) ans("song", { k: i, t: d.song }); }}>{x}</button>)}</div>
+          <input className="wordin songin" value={d.song} maxLength={LIM.song} enterKeyHint="done" placeholder="שם השיר, ושל מי" aria-label="שם השיר" autoComplete="off" onChange={(e) => put({ song: e.target.value })} onBlur={() => ans("song", { k: d.songK, t: d.song })} onKeyDown={(e) => { if (e.key === "Enter") e.currentTarget.blur(); }} />
+          <p className="hint">בלי בושה. השולחן ינחש של מי השיר.</p>
+        </>}
         {waiting && <>
           <h1>עוד רגע: תודות</h1>
           <p className="lead">השאלה הזאת נפתחת כשכולם מסביב לשולחן. בינתיים יש עוד אחת.</p>
           {d.wish && <p className="hint">הכול שמור. זה ייפתח כאן לבד.</p>}
         </>}
-        {step === 3 && view.locked && <>
+        {step === THX && view.locked && <>
           <h1>תודה קטנה לכל אחד</h1>
           <p className="lead">משהו אחד, ספציפי. אפשר גם לדלג על מי שרוצים.</p>
           {others.map((o) => <label className="thx" key={o.s}><span><bdi>{o.name}</bdi>, תודה על…</span>
             <Area v={d.thanks[o.s] ?? ""} max={LIM.thanks} rows={2} label={`${o.name}, תודה על`} set={(v) => put({ thanks: { ...d.thanks, [o.s]: v } })} blur={() => thank(o.s, d.thanks[o.s] ?? "")} /></label>)}
         </>}
-        {step === 4 && <>
+        {step === WISH && <>
           <h1>דבר אחד שהייתי רוצה שיקרה לי ב-2027</h1>
           <Area v={d.wish} max={LIM.wish} label="דבר אחד שהייתי רוצה שיקרה לי ב-2027" set={(wish) => put({ wish })} blur={() => ans("wish", d.wish)} />
         </>}
       </div>
       <nav className="q-nav">
         {step > 0 && <button className="ghost" onClick={() => { saveStep(); go(step - 1); }}>חזרה</button>}
-        {waiting ? <button className="btn" disabled={!!d.wish} onClick={() => go(4)}>{d.wish ? "מחכים לכולם" : "לשאלה האחרונה"}</button>
-          : <button className="btn" onClick={next}>{own?.done || (step === 4 && d.thx) || (step === 3 && d.wish) ? "לשלוח" : empty(step, d, photos.items) ? "לדלג" : "הלאה"}</button>}
+        {waiting ? <button className="btn" disabled={!!d.wish} onClick={() => go(WISH)}>{d.wish ? "מחכים לכולם" : "לשאלה האחרונה"}</button>
+          : <button className="btn" onClick={next}>{own?.done || (step === WISH && d.thx) || (step === THX && d.wish) ? "לשלוח" : empty(step, d, photos.items) ? "לדלג" : "הלאה"}</button>}
       </nav>
     </main>
   );
 }
 
-const empty = (s: number, d: D, it: Item[]) => (s === 0 ? !d.words.some((w) => w.trim()) : s === 1 ? !(d.useMoment ? d.moment.trim() : it.length) : s === 2 ? !d.ach.trim() : s === 3 ? !Object.values(d.thanks).some((x) => x.trim()) : !d.wish.trim());
+const empty = (s: number, d: D, it: Item[]) => (s === 0 ? !d.words.some((w) => w.trim()) : s === 1 ? !(d.useMoment ? d.moment.trim() : it.length) : s === 2 ? !d.ach.trim() : s === 3 ? !d.song.trim() : s === THX ? !Object.values(d.thanks).some((x) => x.trim()) : !d.wish.trim());
 
 function Area({ v, set, blur, max, label, rows = 3 }: { v: string; set: (v: string) => void; blur: () => void; max: number; label: string; rows?: number }) {
   return <div className="area"><textarea value={v} rows={rows} maxLength={max} aria-label={label} onChange={(e) => set(e.target.value)} onBlur={blur} />{v.length > max - 25 && <small>{max - v.length}</small>}</div>;
@@ -171,8 +178,11 @@ function FacePick({ t, view, big }: { t: Table; view: View & { you: NonNullable<
   const me = view.players.find((p) => p.s === view.you.s);
   const [face, set] = useState<number | null>(null);
   const cur = face ?? me?.face ?? view.you.s;
-  return <button className={`facepick ${big ? "big" : ""}`} onClick={() => { const v = (cur + 1) % FACES; set(v); t.act({ type: "face", v }).catch(() => {}); }}>
-    <Buddy key={cur} s={view.you.s} face={cur} cls="show" /><span><b>{big ? "זה הפרצוף שלך הערב" : "הפרצוף שלך הערב"}</b><em>לא מחמיא? להחליף</em></span></button>;
+  const [open, setOpen] = useState(false);
+  return <div className={`facebox ${big ? "big" : ""}`}>
+    <button className="facepick" aria-expanded={open} onClick={() => setOpen(!open)}><Buddy key={cur} s={view.you.s} face={cur} cls="show" /><span><b>הדמות שלך הערב</b><em>{open ? "סגירה" : "לבחור דמות אחרת"}</em></span></button>
+    {open && <div className="faces" role="radiogroup" aria-label="דמויות">{Array.from({ length: FACES }, (_, v) => <button key={v} role="radio" aria-checked={v === cur} aria-label={`דמות ${v + 1}`} onClick={() => { set(v); setOpen(false); t.act({ type: "face", v }).catch(() => {}); }}><Face n={v} /></button>)}</div>}
+  </div>;
 }
 
 function Finished({ t, d, view, photos, unsent, go, retry, others }: { t: Table; d: D; view: View & { you: NonNullable<View["you"]> }; photos: Item[]; unsent: number; go: (s: number) => void; retry: (id: string) => void; others: View["players"] }) {
@@ -180,7 +190,7 @@ function Finished({ t, d, view, photos, unsent, go, retry, others }: { t: Table;
   const rows: [string, string][] = [
     ["שלוש מילים", d.words.filter(Boolean).join(", ")],
     ["היילייטס", d.useMoment ? d.moment : photos.length ? `${photos.length === 1 ? "תמונה אחת" : `${photos.length} תמונות`}` : ""],
-    ["ההישג", d.ach], ["תודות", `${others.filter((o) => d.thanks[o.s]?.trim()).length} מתוך ${others.length}`], ["ב-2027", d.wish],
+    ["ההישג", d.ach], ["השיר", d.song], ["תודות", `${others.filter((o) => d.thanks[o.s]?.trim()).length} מתוך ${others.length}`], ["ב-2027", d.wish],
   ];
   return (
     <main className="ph-page quiz fin">

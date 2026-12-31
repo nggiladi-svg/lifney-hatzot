@@ -1,10 +1,11 @@
 export const MAX = 10;
-export const LIM = { name: 16, word: 18, moment: 140, ach: 120, thanks: 160, wish: 120, caption: 40 };
+export const LIM = { name: 16, word: 18, moment: 140, ach: 120, thanks: 160, wish: 120, caption: 40, song: 70 };
 
-export type Round = "who" | "poll" | "photo" | "thx" | "fate" | "wish" | "count" | "album";
+export type Round = "who" | "poll" | "photo" | "song" | "thx" | "fate" | "wish" | "count" | "album";
 export type Step =
   | { k: "cheers"; g: string; r: Round }
   | { k: "who"; g: string; r: Round; s: number; n: number; of: number; open: boolean }
+  | { k: "song"; g: string; r: Round; s: number; n: number; of: number; open: boolean }
   | { k: "poll"; g: string; r: Round; i: number; open: boolean }
   | { k: "photo"; g: string; r: Round; s: number; n: number; of: number; open: boolean; id?: string; solo?: boolean }
   | { k: "thx"; g: string; r: Round; s: number; from: number[]; n: number }
@@ -24,6 +25,7 @@ export type Name = { s: number; name: string };
 export type Stage =
   | { k: "cheers"; r: Round }
   | { k: "who"; n: number; of: number; open: boolean; words: string[]; options: Name[]; voted: number; voters: number; yours: boolean; s?: number; name?: string; right?: string[] }
+  | { k: "song"; n: number; of: number; open: boolean; song: Song; options: Name[]; voted: number; voters: number; yours: boolean; s?: number; name?: string; right?: string[] }
   | { k: "poll"; i: number; open: boolean; q: string; options: Name[]; tally: Record<number, number>; voted: number; voters: number }
   | { k: "photo"; n: number; of: number; open: boolean; solo: boolean; photo?: Photo; moment?: string; options: Name[]; voted: number; voters: number; yours: boolean; s?: number; name?: string; tint: number; more?: Photo[]; ach?: string; right?: string[] }
   | { k: "fate"; s: number; name: string; text: string; n: number; of: number; yours: boolean }
@@ -32,7 +34,11 @@ export type Stage =
   | { k: "count"; go: boolean }
   | { k: "album"; id: string; people: AlbumPerson[] };
 
-export type Own = { words?: string[]; moment?: string; photos?: (Draft & { ready: boolean })[]; ach?: string; wish?: string; thanks: Record<number, string>; done: boolean };
+/** k = מקום ב-SONGS */
+export type Song = { k: number; t: string };
+export const SONGS = ["היה אצלי בריפיט", "הכי אהוב השנה", "מתאר את השנה שלי"];
+export const SONG_OF = ["השיר שהיה בריפיט", "השיר הכי אהוב השנה", "השיר שמתאר את השנה"];
+export type Own = { song?: Song; words?: string[]; moment?: string; photos?: (Draft & { ready: boolean })[]; ach?: string; wish?: string; thanks: Record<number, string>; done: boolean };
 
 export type View = {
   v: string; now: number; code: string; demo: boolean;
@@ -46,7 +52,7 @@ export type View = {
   noThanks?: string[];
 };
 
-export type AlbumPerson = { name: string; tint: number; face: number; fate?: string; words?: string[]; moment?: string; photos: Photo[]; ach?: string; wish?: string; thanks: { from: string; text: string }[] };
+export type AlbumPerson = { name: string; tint: number; face: number; fate?: string; song?: Song; words?: string[]; moment?: string; photos: Photo[]; ach?: string; wish?: string; thanks: { from: string; text: string }[] };
 export type Album = { at: number; people: AlbumPerson[] };
 
 export const POLLS = [

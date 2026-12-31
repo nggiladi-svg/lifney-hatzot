@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useRef, useState, type CSSProperties } from "react";
-import type { AlbumPerson, Name, Photo, Round, Stage as S, View } from "@/lib/types";
+import { SONG_OF, type AlbumPerson, type Name, type Photo, type Round, type Stage as S, type View } from "@/lib/types";
 import { quip } from "@/lib/funny";
 import { Glass } from "./Face";
 import { Buddy, Confetti, Dot, Polaroid, Qr, tilt, tint, TINTS } from "./ui";
@@ -8,12 +8,12 @@ import { Wall } from "./Wall";
 
 type Props = { view: View; stage: S; tv: boolean; now: () => number; onVote?: (s: number) => void; shutter: () => void };
 const NEXT: Partial<Record<Round, string>> = {
-  poll: "עכשיו השולחן מצביע", photo: "עכשיו: של מי התמונה?", thx: "עכשיו, רגע של תודה", fate: "עכשיו התחזית ל-2027", wish: "עכשיו מה שבאמת רוצים", count: "עכשיו סופרים",
+  poll: "עכשיו השולחן מצביע", photo: "עכשיו: של מי התמונה?", song: "עכשיו: של מי השיר?", thx: "עכשיו, רגע של תודה", fate: "עכשיו התחזית ל-2027", wish: "עכשיו מה שבאמת רוצים", count: "עכשיו סופרים",
 };
 const img = (id: string) => `/api/img/${id}`;
-const BG: Record<S["k"], string> = { cheers: "", who: "#5ccbff", poll: "#fff", photo: "#ff9fcb", thx: "#fff3e2", fate: "#b9e62a", wish: "#ffc91a", count: "#ffc91a", album: "#fff" };
-const CHEER: Record<Round, string> = { who: "#5ccbff", poll: "#ff5a1f", photo: "#4d86ff", thx: "#ff86bd", fate: "#ffc91a", wish: "#1fbf75", count: "#f4485c", album: "#fff" };
-const bgOf = (s: S) => (s.k === "cheers" ? CHEER[s.r] : s.k === "photo" && s.open && s.s !== undefined ? tint(s.s) : BG[s.k]);
+const BG: Record<S["k"], string> = { cheers: "", who: "#cdeaf6", poll: "#fff", photo: "#fbd7e5", song: "#dccff5", thx: "#fff6ea", fate: "#e2efc1", wish: "#ffebb3", count: "#ffebb3", album: "#fff" };
+const CHEER: Record<Round, string> = { who: "#cdeaf6", poll: "#ffcdb9", photo: "#cbd9f8", song: "#c9efe4", thx: "#f8c9dc", fate: "#ffebb3", wish: "#c5e8d5", count: "#f8c9cb", album: "#fff" };
+const bgOf = (s: S) => (s.k === "cheers" ? CHEER[s.r] : (s.k === "photo" || s.k === "song") && s.open && s.s !== undefined ? tint(s.s) : BG[s.k]);
 const faceOf = (v: View, s: number) => v.players.find((p) => p.s === s)?.face ?? s;
 const names = (a: string[]) => (a.length < 2 ? a.join("") : `${a.slice(0, -1).join(", ")} ו${/^[א-ת]/.test(a[a.length - 1]) ? "" : "-"}${a[a.length - 1]}`);
 
@@ -47,6 +47,18 @@ function Inner({ stage: s, view, tv, now, onVote }: Props) {
           {s.open && s.s !== undefined ? <Buddy key="o" s={s.s} face={faceOf(view, s.s)} name={s.name} n={s.n} cls="mystery show" /> : tv && <Buddy key="c" s={0} face={0} dark name="" n={s.n} cls="mystery" />}
         </div>
         <Foot {...{ s, view, tv, onVote }} yours="אלה המילים שלך. אפשר להצביע, רק כדי לבלבל." />
+      </>
+    );
+
+    case "song": return (
+      <>
+        <header><h2>{SONG_OF[s.song.k]}</h2><Count n={s.n} of={s.of} /></header>
+        <div className="song" key={s.n}>
+          <div className="s-text"><p className={s.song.t.length > 30 ? "long" : ""}><bdi>{s.song.t}</bdi></p>
+            {s.open ? (!tv || view.host) && <a className="listen" href={`https://www.youtube.com/results?search_query=${encodeURIComponent(s.song.t)}`} target="_blank" rel="noopener noreferrer">לשמוע ביוטיוב</a> : <span className="ask2">של מי השיר?</span>}</div>
+          {s.open && s.s !== undefined ? <Buddy key="o" s={s.s} face={faceOf(view, s.s)} name={s.name} n={s.n} cls="mystery show" /> : <Vinyl n={s.n} />}
+        </div>
+        <Foot {...{ s, view, tv, onVote }} yours="זה השיר שלך. אפשר להצביע, רק כדי לבלבל." />
       </>
     );
 
@@ -120,10 +132,11 @@ function Inner({ stage: s, view, tv, now, onVote }: Props) {
 }
 
 const Count = ({ n, of }: { n: number; of: number }) => <span className="of">{n} מתוך {of}</span>;
+const Vinyl = ({ n }: { n: number }) => <svg className="vinyl" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="49" fill="#2b2622" />{[43, 37, 31, 25].map((r) => <circle key={r} cx="50" cy="50" r={r} fill="none" stroke="#fff" strokeOpacity=".16" strokeWidth=".8" />)}<path d="M50 4a46 46 0 0 1 34 15L63 41a18 18 0 0 0-13-7zM50 96a46 46 0 0 1-34-15l21-22a18 18 0 0 0 13 7z" fill="#fff" fillOpacity=".09" /><circle cx="50" cy="50" r="17" fill={tint(n)} /><path d="M41 44h18M44 56h12" stroke="#2b2622" strokeWidth="1.6" strokeLinecap="round" /><circle cx="50" cy="50" r="2.4" fill="#fff" /></svg>;
 const Quip = ({ t }: { t: string }) => <p className="quip">{t}</p>;
 const Voted = ({ s }: { s: { voted: number; voters: number } }) => <p className="voted">{s.voted === 0 ? "מצביעים מהטלפון" : s.voted >= s.voters ? "כולם הצביעו" : <>הצביעו {s.voted} מתוך {s.voters}</>}</p>;
 
-function Foot({ s, view, tv, onVote, yours }: { s: Extract<S, { k: "who" | "photo" }>; view: View; tv: boolean; onVote?: (s: number) => void; yours: string }) {
+function Foot({ s, view, tv, onVote, yours }: { s: Extract<S, { k: "who" | "photo" | "song" }>; view: View; tv: boolean; onVote?: (s: number) => void; yours: string }) {
   if (s.open) return <footer>{"right" in s && <p className="voted">{s.right?.length ? `ניחוש נכון: ${names(s.right)}` : "אף ניחוש נכון. כל הכבוד על המסתורין."}</p>}</footer>;
   const mute = s.k === "photo" && s.yours;
   return (

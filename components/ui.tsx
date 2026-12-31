@@ -3,9 +3,9 @@ import { useEffect, useState, type CSSProperties, type ReactNode } from "react";
 import QRCode from "qrcode";
 import { Face } from "./Face";
 
-export const TINTS = ["#ff5a1f", "#4d86ff", "#ffc91a", "#ff86bd", "#1fbf75", "#5ccbff", "#f4485c", "#b9e62a", "#19bdb5", "#ffa877"];
+export const TINTS = ["#ffc2ab", "#b5cdf8", "#ffe39a", "#fac3da", "#b0e2c9", "#bce4f4", "#f5b3b6", "#d9e8a6", "#d0c0f0", "#f3d2ae"];
 export const tint = (n: number) => TINTS[((n % TINTS.length) + TINTS.length) % TINTS.length];
-export const INK = "#15120f";
+export const INK = "#2b2622";
 export const tilt = (n: number) => [-2.2, 1.6, -1.1, 2.4, -1.7, 1.2][((n % 6) + 6) % 6];
 
 /** פולארויד. התמונה תמיד שלמה, לאורך או לרוחב. */
@@ -39,7 +39,7 @@ export const Dot = ({ s, face }: { s: number; face: number }) => <span className
 
 export function Qr({ url, label }: { url: string; label: string }) {
   const [svg, setSvg] = useState("");
-  useEffect(() => { if (url) QRCode.toString(url, { type: "svg", margin: 0, errorCorrectionLevel: "M", color: { dark: "#15120f", light: "#ffffff" } }).then(setSvg); }, [url]);
+  useEffect(() => { if (url) QRCode.toString(url, { type: "svg", margin: 0, errorCorrectionLevel: "M", color: { dark: "#2b2622", light: "#ffffff" } }).then(setSvg); }, [url]);
   return <div className="qr" role="img" aria-label={label} dangerouslySetInnerHTML={{ __html: svg }} />;
 }
 
@@ -60,7 +60,7 @@ export function Confetti() {
     if (!c || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     const x = c.getContext("2d")!;
     const W = (c.width = innerWidth), H = (c.height = innerHeight), u = Math.max(7, Math.min(W, H) / 85);
-    const colors = [...TINTS];
+    const colors = ["#ee8f78", "#7f9fe0", "#eab94a", "#e58bb2", "#6dbf96", "#a78bdc"];
     const bits = Array.from({ length: Math.round(Math.min(120, W / 10 + 40)) }, () => ({
       x: Math.random() * W, y: -Math.random() * H * 1.1, v: 0.09 + Math.random() * 0.1, s: Math.random() * 6.3, w: 0.0012 + Math.random() * 0.002, c: colors[Math.floor(Math.random() * colors.length)], k: 0.7 + Math.random() * 0.8,
     }));

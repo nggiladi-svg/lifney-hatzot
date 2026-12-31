@@ -16,7 +16,7 @@ export const POST = route(async (r) => {
     if (!(await store().claim(k.meta, meta))) continue;
     const w: [string, unknown][] = [[albumKey(meta.album), code]];
     if (demo) BOTS.forEach((b, s) => {
-      w.push([k.p(s), { name: b.name, tok: token(), ok: true, bot: true }], [k.a(s, "words"), b.words], [k.a(s, "ach"), b.ach], [k.a(s, "wish"), b.wish], [k.a(s, "done"), true]);
+      w.push([k.p(s), { name: b.name, tok: token(), ok: true, bot: true, face: b.face }], [k.a(s, "song"), b.song], [k.a(s, "words"), b.words], [k.a(s, "ach"), b.ach], [k.a(s, "wish"), b.wish], [k.a(s, "done"), true]);
       if (b.moment) w.push([k.a(s, "moment"), b.moment]);
       if (b.photos) {
         const list = b.photos.map(([file, pw, ph, caption]) => {

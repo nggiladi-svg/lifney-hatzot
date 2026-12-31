@@ -1,5 +1,5 @@
 "use client";
-import type { AlbumPerson } from "@/lib/types";
+import { SONG_OF, type AlbumPerson } from "@/lib/types";
 import { Buddy, Polaroid, tint } from "./ui";
 
 /** קיר הפולארוידים, מסודר לפי אנשים */
@@ -14,8 +14,9 @@ export function Wall({ people }: { people: AlbumPerson[] }) {
             {p.photos.map((x, i) => <Polaroid key={x.id} src={`/api/img/${x.id}`} ar={x.w / x.h} caption={x.caption} n={p.tint + i} />)}
             {p.moment && <Polaroid cls="moment" text={p.moment} bg={p.tint} n={p.tint + 3} caption="הרגע שלי" />}
           </div>
-          {(p.ach || p.wish || p.fate) && <dl>
+          {(p.ach || p.wish || p.fate || p.song) && <dl>
             {p.ach && <div><dt>ההישג של 2026</dt><dd><bdi>{p.ach}</bdi></dd></div>}
+            {p.song && <div><dt>{SONG_OF[p.song.k]}</dt><dd><bdi>{p.song.t}</bdi></dd></div>}
             {p.wish && <div><dt>שיקרה ב-2027</dt><dd><bdi>{p.wish}</bdi></dd></div>}
             {p.fate && <div><dt>התחזית הרשמית</dt><dd><bdi>{p.fate}</bdi></dd></div>}
           </dl>}
