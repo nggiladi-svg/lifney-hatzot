@@ -143,4 +143,4 @@ blockquote p { font-weight:800; line-height:1.18; letter-spacing:-.015em; text-w
 .tv footer { justify-content:flex-start; gap:3em; padding-left:28em; } .tv footer .voted { order:-1; min-width:9.5em; } .tv.s-thx footer { justify-content:center; padding:0; } .tv.s-poll footer { padding-left:0; }
 .tv .mystery .film p { font-size:6.4em; padding:.2em; overflow-wrap:normal; } .phone .mystery .film p { font-size:2.9em; padding:.2em; }
 .phone .bars .mine > * { box-shadow:none; outline:3px solid var(--film); outline-offset:-3px; }
-.lb-join p b { display:block; white-space:nowrap; font-size:1.2em; }
+.lb-join p b { display:block; width:fit-content; white-space:nowrap; font-size:1.2em; }
